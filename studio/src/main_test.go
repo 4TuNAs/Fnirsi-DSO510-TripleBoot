@@ -93,7 +93,7 @@ func TestLog(t *testing.T) {
 			t.Fatal(rate)
 		}
 	}
-	if command("log", 999) != "" || validPort("COM1/") || !validPort("COM256") {
+	if command("log", 999) != "" || validPort(badPort) || !validPort(goodPort) {
 		t.Fatal("arguments")
 	}
 }

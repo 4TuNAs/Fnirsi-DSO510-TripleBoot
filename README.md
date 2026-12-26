@@ -8,6 +8,10 @@ This is primarily a community integration and experiment, not a rewrite of the u
 
 > **Experimental:** the combined image has been checked in software and a Cortex-M4 emulator, but not fully tested on real hardware. Compatibility with other revisions and recovery are not guaranteed. Do not use this for safety-critical measurements.
 
+> **Do not install this image on a scope that has stock V2.0.x.** It contains stock V1.0.3, which overwrites half of the calibration that V2.0.x keeps in flash at `0x08006000`. On one device that ran V2.0.5, a 3.1 V signal then read as 37.6 V, AUTO chose the wrong range, and the stock auto-correction hung until the saved calibration was restored. Check the version in the stock firmware under About first. [Details, cause and repair](docs/calibration.md).
+
+**[Installation guide](docs/install.md)**: which firmware version is safe, writing the image, installing Studio.
+
 ## Three firmware modes
 
 | Power-on key | Mode |
@@ -36,6 +40,17 @@ A standalone Go desktop companion for **Open Firmware**. It uses a local browser
 
 Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
 
+## DSO-510 Studio (macOS)
+
+[Download Studio 1.0 for macOS (ZIP)](downloads/DSO510_Studio_macOS.zip): Apple Silicon and Intel, macOS 12 or later. The same application in its own window, no browser needed.
+
+```bash
+./studio/install_macos.sh           # install the ready-made app to /Applications
+./studio/install_macos.sh --build   # or build it from source first (Go 1.25+, Command Line Tools)
+```
+
+Start Open Firmware on the scope (MODE + POWER), attach a USB data cable, open DSO-510 Studio and press Start. The port is found automatically. The app is not signed or notarized by Apple, so macOS may block the first launch of a downloaded copy; building from source avoids that. Recordings go to `~/DSO510 Studio`.
+
 ## Build the firmware locally (Linux / WSL)
 
 The stock and APRE binary images are **not distributed in this repository**. Obtain the exact donor files from their original sources and keep a known-good stock file for recovery.
@@ -63,7 +78,25 @@ The expected SHA-256 for the previously built combined image is `244e8e9d7958608
 
 ### Updating the instrument
 
+**Check About in the stock firmware first: if it shows V2.0.x, stop** (see the warning at the top). This applies to copying the BIN from Windows too, where nothing checks the version for you.
+
 Only after checking that the hardware and stock version match: charge the device, unplug the probe, retain a working original BIN and use a data-capable USB cable. With the instrument off, hold OK (wheel press) while switching on. Copy only your locally generated BIN to the DSO-510 update volume with Ready.TXT, then wait for the update to finish without disconnecting power. If the stock updater is still available and the new firmware does not work, use the known-good stock file. Recovery is not guaranteed. The original bootloader is not included in the combined image.
+
+### Updating from macOS
+
+Do not copy the BIN with Finder or `cp`: macOS writes service files and data in an order the bootloader does not expect. Use the script, which blocks mounting of new USB disks while it runs and writes the sectors in the order the bootloader needs:
+
+```bash
+./firmware/macos/flash.sh --check path/to/DSO510_103_APRE_OPEN.bin   # check only, writes nothing
+./firmware/macos/flash.sh path/to/DSO510_103_APRE_OPEN.bin
+```
+
+1. Turn on Full Disk Access for Terminal in System Settings > Privacy & Security, then restart Terminal. Without it macOS refuses raw disk access. You can turn it off afterwards.
+2. Read the stock version in About, then switch the scope off, unplug USB and start the script. It asks for that version before writing and refuses to put V1.0.3 on a scope with V2.0.x.
+3. When asked, hold OK (press the wheel) and press POWER **without the cable**. When `Firmware upgrade` appears, plug in USB.
+4. Leave the scope alone until the script finishes.
+
+The script accepts only files with a known SHA-256: the combined image above and stock V1.0.3 and V2.0.5. The same command with a stock file is the way back. Tested on one device running V2.0.5: the combined image was written from macOS and read back identical, but using its V1.0.3 mode is what damaged the calibration there. The version question was added after that and was tested without a scope. Going back to stock from macOS has not been tested on hardware.
 
 ## Earlier experiment: on-device FFT
 
@@ -78,6 +111,7 @@ SDR/radio experiments were removed; receiving a usable radio signal was not demo
 - [Jacob Rossel / jRossel0310 — FNIRSIDSO510-Firmware](https://github.com/jRossel0310/FNIRSIDSO510-Firmware), [pinned source revision](https://github.com/jRossel0310/FNIRSIDSO510-Firmware/tree/7fccb303e37f990ffef4888f9dc6dbfa55d68431), MIT. The original [PC tools](https://github.com/jRossel0310/FNIRSIDSO510-Firmware/tree/main/tools) are also available there.
 - [zeromem0 — APRE-510 protocol analyzer](https://github.com/zeromem0/apre-510), [web analyzer](https://zeromem0.github.io/apre/), [firmware files](https://github.com/zeromem0/apre-510/tree/main/bin).
 - [ArteryTek AT32F403A/407 firmware library](https://github.com/ArteryTek/AT32F403A_407_Firmware_Library) and [FNIRSI](https://www.fnirsi.com/) for the original instrument, firmware and hardware references.
+- [haku90 — DSO-510-signals](https://github.com/haku90/DSO-510-signals), MIT: the macOS mount blocker and the approach used in [firmware/macos](firmware/macos/).
 - Third-party notices are retained in the source files and included license files. The original stock/APRE binaries remain subject to their authors' terms. No affiliation or endorsement is implied.
 
 Feedback from owners of different DSO-510 hardware revisions is welcome. Please include the original firmware version, hardware revision if known, and what you tested. 

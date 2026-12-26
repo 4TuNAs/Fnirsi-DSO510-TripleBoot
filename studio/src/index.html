@@ -2,7 +2,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%2315202b'/%3E%3Cpath d='M3 19H9L14 6 21 29 26 19H33' fill='none' stroke='%2359edcb' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1017;--panel:#111923;--line:#28333f;--sub:#99aabd;--mint:#55e3c3;--orange:#ffc37b;--red:#ff818a;--blue:#85baff;--violet:#c3a2ff;--num:Consolas,'DejaVu Sans Mono',monospace}
-body{margin:0;color:#e3edf6;background:var(--bg);font:14px 'Segoe UI',Arial,sans-serif;min-width:880px;user-select:none;display:flex;flex-direction:column;height:100dvh;min-height:640px}button,select{background:#192431;border:1px solid #314151;color:#dae6f4;border-radius:6px;min-height:34px;padding:0 12px;font:600 13px 'Segoe UI',Arial;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .12s}
+body{margin:0;color:#e3edf6;background:var(--bg);font:14px -apple-system,'Segoe UI',Arial,sans-serif;min-width:880px;user-select:none;display:flex;flex-direction:column;height:100dvh;min-height:640px}button,select{background:#192431;border:1px solid #314151;color:#dae6f4;border-radius:6px;min-height:34px;padding:0 12px;font:600 13px -apple-system,'Segoe UI',Arial;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .12s}
 button:hover,select:hover{background:#243647;border-color:#51697e}button:disabled,select:disabled{opacity:.41;cursor:default}select{font-weight:500;padding:0 7px}button svg{width:16px;height:16px}button.on,.seg .on{background:#1b3d3b;color:var(--mint);border-color:#347e70}button.main{background:var(--mint);border-color:transparent;color:#09201e;min-width:99px}button.live{background:#fbb97b}button.rec{color:#ff8490;background:#41232c;border-color:#884955}button.flat{background:transparent;border-color:transparent;color:var(--sub);padding:0 7px}button.flat:hover{background:#202d39;color:white}
 header,nav,footer,.row,.status,.title,.tools,.seg,.line,.grow{display:flex;align-items:center;gap:8px}header{padding:10px 18px;gap:13px;border-bottom:1px solid var(--line);background:#101721}h1{font-size:19px;letter-spacing:-.4px;margin:0;font-weight:650}h1 span{font-weight:400;color:#adbed2}.logo{width:34px;height:34px}.badge{color:var(--sub);font:11px var(--num);border:1px solid var(--line);padding:4px 7px;border-radius:4px}small,.sub{color:var(--sub);font-size:12px}.grow{flex:1}.status{font-size:13px;color:var(--sub)}.dot{width:7px;height:7px;background:currentColor;border-radius:50%}.good{color:var(--mint)!important}.warn{color:var(--orange)!important}.bad{color:var(--red)!important}
 nav{padding:11px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#0e151e}.seg{gap:2px;background:#0b1119;border:1px solid var(--line);border-radius:7px;padding:2px}.seg button{border:1px solid transparent;color:#93a6b9;background:transparent;min-height:28px;padding:0 10px}.seg button:hover{color:white;background:#1a2532}.seg .on{background:#253442;color:#ecf4ff;border-color:#334657}.sep{width:1px;height:26px;margin:0 4px;background:var(--line)}
@@ -19,7 +19,7 @@ dialog{background:#121c28;color:#dee8f3;border:1px solid #39485c;border-radius:1
 <button id="open" class="flat" data-i="open">Открыть CSV</button><input id="file" type="file" accept=".csv,.txt" hidden>
 <button id="help" class="flat" title="Справка" data-i="help">Справка</button><button id="exit" class="flat" title="Завершить программу" data-i="exit"></button></header>
 <nav>
-<select id="port" title="Источник сигнала"><option value="auto">USB · Автопоиск</option><option value="demo">Демо · 1 кГц</option></select><button title="Обновить список COM-портов" id="scan" data-i="scan"></button><span class="sep"></span>
+<select id="port" title="Источник сигнала"><option value="auto">USB · Автопоиск</option><option value="demo">Демо · 1 кГц</option></select><button title="Обновить список портов" id="scan" data-i="scan"></button><span class="sep"></span>
 <div class="seg" id="modes"><button class="on" data-value="frames">Кадры</button><button data-value="log">Логгер</button></div><select id="rate" hidden title="Частота логгера"></select><select id="span" hidden title="Длина окна логгера"></select>
 <button class="main" id="run" data-i="run">Старт</button><button id="single" title="Получить один кадр и остановиться">1 кадр</button><button id="hold" disabled title="Фиксация изображения без остановки записи" data-i="pause">Пауза</button>
 <div class="grow"></div><button id="rec" disabled title="Потоковая запись CSV на диск"><i class="recordDot"></i><span id="recText">Запись</span></button><button id="folder" data-i="folder" title="Открыть папку записей"></button>
@@ -50,12 +50,12 @@ dialog{background:#121c28;color:#dee8f3;border:1px solid #39485c;border-radius:1
 <div id="toast" hidden></div>
 <dialog id="serial" style="width:710px"><div class="row"><h2>UART · 8N1</h2><div class="grow"></div><button id="uartClose">Закрыть</button></div><p>Снимок видимой области. Один вход, 8 бит данных, без чётности, 1 стоп-бит. Для надёжного результата желательно 8 и более отсчётов на бит. На произвольном сигнале возможны ложные байты.</p>
 <div class="row" style="flex-wrap:wrap"><select id="baud" title="Бод"><option>300</option><option>600</option><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>74880</option><option>115200</option><option>230400</option><option>460800</option><option>921600</option><option>1000000</option><option>2000000</option></select> бод <input type="number" step="any" id="threshold" style="width:114px;height:34px;background:#0e151d;border:1px solid #374857;border-radius:6px;padding:5px" placeholder="Автопорог, В"><label><input type="checkbox" id="invert"> Инверсия</label><button id="decode" class="main">Декодировать</button><button id="uartSave">CSV</button></div><p id="uartInfo"></p><pre id="bytes" style="max-height:42vh;overflow:auto;user-select:text;font:14px var(--num);color:var(--mint);padding:10px;background:#0a1018"></pre><small>Показаны первые 4096 байт. Экспорт до 50 000 байт.</small></dialog><dialog id="manual"><div class="row"><h2>DSO-510 Studio</h2><div class="grow"></div><button id="closeHelp">Закрыть</button></div>
-<p><b>Подключение.</b> Включите Open Firmware через MODE + POWER. Закройте другие программы, использующие COM. Подключите USB-кабель с данными, оставьте автопоиск и нажмите «Старт». Если нужно, выберите COM-порт вручную. Режим «Демо» строит синтетический сигнал без прибора.</p>
+<p><b>Подключение.</b> Включите Open Firmware через MODE + POWER. Закройте другие программы, работающие с прибором. Подключите USB-кабель с данными, оставьте автопоиск и нажмите «Старт». Если нужно, выберите порт прибора вручную. Режим «Демо» строит синтетический сигнал без прибора.</p>
 <p><b>Кадры</b> передают отдельные захваты. Время 0 соответствует индексу триггера. Уровень запуска, развёртку, вход, щуп и генератор меняйте на приборе. «1 кадр» останавливает передачу после первого полученного кадра.</p>
 <p><b>Логгер</b> передаёт поток с выбранной частотой. В окне до 5 млн точек. Пропуски разрывают линию. При больших окнах выбираются минимум и максимум каждого блока точек для вывода. «Пауза» замораживает экран, приём и запись продолжаются. «Стоп» завершает запись и освобождает порт.</p>
 <p><b>Анализ.</b> Колесо изменяет масштаб, Shift + колесо — вертикаль. Потяните сигнал для сдвига, дважды нажмите для сброса. Курсоры A и B двигаются мышью. «Эталон» сохраняет копию текущей кривой до повторного нажатия. Сглаживание влияет только на отображение.</p>
 <p><b>Измерения.</b> Частота и заполнение оцениваются по пересечениям среднего между минимумом и максимумом с гистерезисом. Расчёт ведётся на последнем непрерывном участке видимого интервала. Спектр показывает пиковую амплитуду в дБ относительно 1 В после вычитания среднего. Для FFT используются последние 2ⁿ точек участка. Двойной щелчок возвращает весь спектр.</p>
-<p><b>Файлы.</b> CSV и PNG сохраняют видимую область в загрузки браузера. «Запись» пишет входящие отсчёты в папку DSO510 Studio профиля Windows. Файлы делятся примерно по 96 МиБ. При потере связи запись останавливается. Можно открыть CSV прибора или программы, до 128 МиБ. Показываются последние 5 млн точек. При нескольких кадрах откроется последний. Кнопка UART разбирает снимок видимой кривой как 8N1. CSV FFT выгружает текущий спектр без Max Hold.</p>
+<p><b>Файлы.</b> CSV и PNG сохраняют видимую область в загрузки браузера, на Mac — в выбранный файл. «Запись» пишет входящие отсчёты в папку DSO510 Studio в домашней папке. Файлы делятся примерно по 96 МиБ. При потере связи запись останавливается. Можно открыть CSV прибора или программы, до 128 МиБ. Показываются последние 5 млн точек. При нескольких кадрах откроется последний. Кнопка UART разбирает снимок видимой кривой как 8N1. CSV FFT выгружает текущий спектр без Max Hold.</p>
 <p><b>Клавиши.</b> Пробел — старт/стоп, H — пауза, F — вид, C — курсоры, 0 — сброс, S — экспорт CSV. Для завершения используйте кнопку питания справа вверху.</p>
 <details><summary>Лицензия Go</summary><pre style="white-space:pre-wrap;font-size:12px">Copyright 2009 The Go Authors.
 
@@ -116,7 +116,7 @@ function doUart(){
  }catch(err){uartRows=[];txt('uartInfo',err.message);txt('bytes','')}
  $('uartSave').disabled=!uartRows.length
 }
-$('uart').onclick=()=>{if(!data)return;let l=Math.floor(x0*data.v.length),h=Math.ceil(x1*data.v.length);uartData={m:data.m,first:data.first+l,v:data.v.slice(l,h)};doUart();$('serial').showModal()};
+$('uart').onclick=()=>{if(!data)return;let [l,h]=visible(data);uartData={m:data.m,first:data.first+l,v:data.v.slice(l,h)};doUart();$('serial').showModal()};
 $('uartClose').onclick=()=>$('serial').close();
 $('decode').onclick=doUart;
 $('uartSave').onclick=()=>download(new Blob(['time_s,byte_dec,byte_hex\n',uartRows.map(([t,b])=>t.toFixed(9)+','+b+','+b.toString(16).padStart(2,'0')).join('\n')]),'uart.csv');
@@ -124,7 +124,7 @@ $('spectrumSave').onclick=()=>{if(!ft)return;let rows=['frequency_hz,peak_dbv\n'
 
 let timer;function toast(s){txt('toast',s);$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3600)}
 const num=(v,d=4)=>Number.isFinite(v)?String(+v.toPrecision(d)):'—';
-function eng(v,u,d=4){if(!Number.isFinite(v))return '—';if(Math.abs(v)<1e-14)v=0;let a=Math.abs(v),k=!a?0:clamp(Math.floor(Math.log10(a)/3),-3,3);return num(v/1000**k,d)+' '+['н','мк','м','','к','М','Г'][k+3]+u}
+function eng(v,u,d=4){if(!Number.isFinite(v))return '—';if(Math.abs(v)<1e-14)v=0;v=+v.toPrecision(d);let a=Math.abs(v),k=!a?0:clamp(Math.floor(Math.log10(a*(1+1e-12))/3),-3,3);return num(v/1000**k,d)+' '+['н','мк','м','','к','М','Г'][k+3]+u}
 const V=v=>eng(v,'В'),Hz=v=>eng(v,'Гц'),T=v=>eng(v,'с'),count=n=>Number(n||0).toLocaleString('ru-RU');
 const keys=['Частота','Размах Vpp','Период','RMS','Минимум','Максимум','Среднее DC','AC RMS','Заполнение','Длит. импульса','Фронт 10–90%','Спад 90–10%'];
 $('metrics').innerHTML=keys.map((k,i)=>'<div><small>'+k+'</small><b id="m'+i+'">—</b></div>').join('');
@@ -150,8 +150,17 @@ function measure(a,l,h,rate){
    if(v<=mid-band&&edge>=0){up=false;if(armed){width+=edge-last;w++;armed=false}edge=-1}
   }
  }
- let period=cycles?(last-first)/(cycles*rate):NaN,pulse=w?width/(w*rate):NaN;
+ let period=calm(cycles?(last-first)/(cycles*rate):NaN),pulse=w?width/(w*rate):NaN;
  return [Hz(1/period),V(pp),T(period),V(Math.sqrt(ss/n)),V(lo),V(hi),V(mean),V(Math.sqrt(Math.max(0,ss/n-mean*mean))),Number.isFinite(pulse/period)?num(100*pulse/period,3)+' %':'—',T(pulse),nr&&rise/nr>=1?T(rise/nr/rate):'—',nf&&fall/nf>=1?T(fall/nf/rate):'—']
+}
+// Среднее по последним кадрам, чтобы младшая цифра не дрожала; скачок больше 1 % начинает заново.
+let calmed=[],calmFor=null;
+function calm(p){
+ if(!data?.frame||!S.Running||held||!Number.isFinite(p)){calmed=[];return p}
+ let avg=()=>calmed.reduce((x,y)=>x+y,0)/calmed.length;
+ if(calmed.length&&Math.abs(p/avg()-1)>.01)calmed=[];
+ if(calmFor!==data||!calmed.length){calmFor=data;calmed.push(p);if(calmed.length>24)calmed.shift()}
+ return avg()
 }
 function fft(a,end,n,win){
  let r=new Float64Array(n),im=new Float64Array(n),mean=0,sum=0;
@@ -173,11 +182,28 @@ function getPeaks(a,df){
 }
 const LIMIT=5000000;
 let ring=new Float32Array(0),codes=new Uint8Array(0),write=0,filled=0,next=0,lastM=null;
-function resetRing(){write=filled=next=0;lastM=null}
+function resetRing(){write=filled=next=0;lastM=null;hist=[]}
+// Триггер стоит в кадре на разном месте: окно вокруг него общее для последних кадров, чтобы T не двигалась.
+let hist=[],histKey='',pre=0,post=0;
+function steady(d){
+ let n=d.v.length,i=-d.first,key=d.m.Rate+'-'+n;if(S.Mode==='single'||i<0||i>=n)return d;
+ if(key!==histKey||!hist.length){histKey=key;hist=[];pre=post=n}
+ hist.push(i);if(hist.length>64)hist.shift();
+ let a=Math.min(...hist),b=n-Math.max(...hist);
+ let gap=n>>6;if(a<pre||a>pre+n/4)pre=Math.max(0,a-gap);if(b<post||b>post+n/4)post=Math.max(0,b-gap);
+ if(pre+post>=n/2){d.base=i-pre;d.len=pre+post;d.pre=pre}return d
+}
+// При смене границ окна увеличенный участок остаётся на том же времени.
+let shown=null;
+function keepZoom(d){
+ let s=shown;shown=d;if(!s?.len||!d?.len||s.m.Rate!==d.m.Rate||s.len===d.len&&s.pre===d.pre||x0<=0&&x1>=1)return;
+ let w=Math.min(1,(x1-x0)*s.len/d.len);x0=clamp((x0*s.len-s.pre+d.pre)/d.len,0,1-w);x1=x0+w
+}
+function visible(d){let n=d.len||d.v.length,b=d.base||0;return [b+Math.min(n-1,Math.floor(x0*n)),b+Math.min(n,Math.ceil(x1*n))]}
 function ingest(b){
  const m=b.M,str=atob(b.Data),scale=m.Vdiv*.00004*(m.X10?10:1),n=str.length;
  if(b.Frame){let v=new Float32Array(n),raw=new Uint8Array(n);for(let i=0;i<n;i++){raw[i]=str.charCodeAt(i);v[i]=(raw[i]-m.Zero)*scale}
- return {m,v,raw,first:b.First,frame:true}}
+ return steady({m,v,raw,first:b.First,frame:true})}
  if(!ring.length){ring=new Float32Array(LIMIT);codes=new Uint8Array(LIMIT)}
  if(lastM&&(lastM.Rate!==m.Rate||next>b.First))resetRing();
  let gap=Math.min(LIMIT,b.First-next);
@@ -230,8 +256,8 @@ function cross(r,x,color,label){
  if(label){g.fillStyle=color;g.fillRect(x-8,T,16,16);g.textAlign='center';g.fillStyle='#10131b';g.fillText(label,x,T+8)}
 }
 function draw(){
- dirty=false;const a=data?.v||[],n=a.length,m=data?.m||{},rate=m.Rate||1,first=data?.first||0;
- let l=n?Math.min(n-1,Math.floor(x0*n)):0,h=Math.min(n,Math.max(l+1,Math.ceil(x1*n))),t0=n?(first+l)/rate:0,t1=n?(first+Math.max(l+1,h-1))/rate:1;
+ dirty=false;keepZoom(data);const a=data?.v||[],n=a.length,m=data?.m||{},rate=m.Rate||1,first=data?.first||0;
+ let [l,h]=n?visible(data):[0,0];h=Math.min(n,Math.max(l+1,h));let t0=n?(first+l)/rate:0,t1=n?(first+Math.max(l+1,h-1))/rate:1;
  let end=h;while(end>l&&!Number.isFinite(a[end-1]))end--;let begin=end;
  while(begin>l&&Number.isFinite(a[begin-1]))begin--;
  let stats=measure(a,begin,end,rate);keys.forEach((s,i)=>txt('m'+i,stats[i]||'—'));
@@ -325,7 +351,7 @@ $('png').onclick=()=>{
  g.font='14px monospace';g.fillText('F '+$('m0').textContent+'   Vpp '+$('m1').textContent+'   RMS '+$('m3').textContent+'   '+(view==='time'?'':$('peak').textContent+'  '+$('win').value),20,y+29);out.toBlob(b=>download(b,'png'))
 };
 $('csv').onclick=()=>{
- let {m,first,v,raw}=data;const l=Math.floor(x0*v.length),h=Math.ceil(x1*v.length);
+ let {m,first,v,raw}=data;const [l,h]=visible(data);
  let parts=['# DSO-510 Studio '+$('ch').textContent+'\n# sample_rate_hz='+m.Rate+'\n# trigger_index='+(-first-l)+'\n' + (m.Vdiv?'# volts_per_div='+m.Vdiv*.001*(m.X10?10:1)+'\n# coupling='+(m.DC?'DC':'AC')+'\n# probe='+(m.X10?10:1)+'\n':'')+'time_s,volts,adc_code\n'];
  let rows=[];for(let i=l;i<h;i++){if(Number.isFinite(v[i]))rows.push(((first+i)/m.Rate).toFixed(9)+','+v[i].toFixed(6)+','+(raw?raw[i]:'')+'\n');if(rows.length>=16384){parts.push(rows.join(''));rows=[]}}
  parts.push(rows.join(''));download(new Blob(parts,{type:'text/csv'}),'csv')
@@ -386,23 +412,23 @@ function update(s){
  for(let [id,v] of [['counts',s.Frames],['samples',s.Samples],['bad',s.Bad],['gaps',s.Gaps]]){txt(id,count(v));if(id==='bad'||id==='gaps')$(id).classList.toggle('warn',v>0)}
  txt('modeText',isFile?'CSV · локально':held?'Экран на паузе':running?(s.Mode==='log'?'Логгер':'Кадры'):'Стоп');
  pairs('source',[['Порт',isFile?'CSV':demo?'Демо':s.Port==='auto'?(s.Auto||'Поиск'):(s.Port||s.Auto||'—')],['Прошивка',isFile?'—':s.FW||'—'],['Ответ',isFile?'—':s.Last||'—']]);
- if(!isFile)txt('infoBox',s.Recording?'Идёт запись · '+s.File:demo?'Демонстрационные данные. Для измерения выберите USB.':running&&!s.Connected?'Включите Open Firmware и закройте другие программы, использующие COM-порт.':s.File?'Последний файл · '+s.File:'Вход, развёртка, генератор и триггер настраиваются на приборе.');
+ if(!isFile)txt('infoBox',s.Recording?'Идёт запись · '+s.File:demo?'Демонстрационные данные. Для измерения выберите USB.':running&&!s.Connected?'Включите Open Firmware и закройте другие программы, работающие с прибором.':s.File?'Последний файл · '+s.File:'Вход, развёртка, генератор и триггер настраиваются на приборе.');
  if(prev.Error!==s.Error||prev.Running!==running)dirty=true
 }
 async function action(a,args={}){if(locked||exited)return;locked=true;
  try{await api(a,args)}catch(e){toast(e.message)}finally{locked=false}}
-async function poll(){if(exited)return;try{let s=await api('poll');failures=0;update(s)}catch(e){if(++failures>=3){$('err').hidden=false;txt('err','Соединение с программой потеряно. Запустите EXE заново. '+e.message)}}
+async function poll(){if(exited)return;try{let s=await api('poll');failures=0;update(s)}catch(e){if(++failures>=3){$('err').hidden=false;txt('err','Соединение с программой потеряно. Запустите программу заново. '+e.message)}}
  if(!exited)setTimeout(poll,S.Running?25:130)}
 function render(now){if(dirty&&now-lastPaint>(data?.v.length>300000?170:26)){draw();lastPaint=now}if(!exited)requestAnimationFrame(render)}
 function start(m=mode,p=$('port').value){action('start',{Mode:m,Port:p,Rate:+$('rate').value})}
 $('run').onclick=()=>S.Running?action('stop'):start();$('quick').onclick=()=>start();$('single').onclick=()=>start('single');
 $('demo').onclick=()=>{$('port').value='demo';setMode('frames');start()};
-$('scan').onclick=()=>{action('scan');toast('Список COM-портов обновлён')};$('rec').onclick=()=>action('record');$('folder').onclick=()=>action('folder');
+$('scan').onclick=()=>{action('scan');toast('Список портов обновлён')};$('rec').onclick=()=>action('record');$('folder').onclick=()=>action('folder');
 $('hold').onclick=()=>{held=!held;if(!held)data=lastM?recent():latest;dirty=true};
 $('help').onclick=()=>$('manual').showModal();$('closeHelp').onclick=()=>$('manual').close();
 $('exit').onclick=async()=>{if(S.Recording&&!confirm('Завершить запись и выйти?'))return;exited=true;try{await api('quit')}catch{}document.body.innerHTML='<div style="margin:auto">DSO-510 Studio завершена. Окно можно закрыть.</div>';window.close()};
 window.addEventListener('pagehide',()=>{if(!exited)navigator.sendBeacon('control',JSON.stringify({Action:'stop'}))});
-document.addEventListener('keydown',e=>{if($('manual').open||$('serial').open||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.repeat)return;
+document.addEventListener('keydown',e=>{if($('manual').open||$('serial').open||e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
  let id={Space:'run',KeyC:'cursor',KeyH:'hold',Digit0:'fit',KeyS:'csv'}[e.code];if(id){e.preventDefault();$(id).click()}else if(e.code==='KeyF')setView(view==='time'?'split':view==='split'?'fft':'time')});
 new ResizeObserver(()=>dirty=true).observe($('scope'));new ResizeObserver(()=>dirty=true).observe($('spec'));
 setMode('frames');setView('time');requestAnimationFrame(render);poll()
