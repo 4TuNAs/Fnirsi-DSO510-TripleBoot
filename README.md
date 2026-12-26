@@ -8,7 +8,7 @@ This is primarily a community integration and experiment, not a rewrite of the u
 
 > **Experimental:** the combined image has been checked in software and a Cortex-M4 emulator, but not fully tested on real hardware. Compatibility with other revisions and recovery are not guaranteed. Do not use this for safety-critical measurements.
 
-> **Do not install this image on a scope that has stock V2.0.x.** It contains stock V1.0.3, which overwrites half of the calibration that V2.0.x keeps in flash at `0x08006000`. On one device that ran V2.0.5, a 3.1 V signal then read as 37.6 V, AUTO chose the wrong range, and the stock auto-correction hung until the saved calibration was restored. Check the version in the stock firmware under About first.
+> **Do not install this image on a scope that has stock V2.0.x.** It contains stock V1.0.3, which overwrites half of the calibration that V2.0.x keeps in flash at `0x08006000`. On one device that ran V2.0.5, a 3.1 V signal then read as 37.6 V, AUTO chose the wrong range, and the stock auto-correction hung until the saved calibration was restored. Check the version in the stock firmware under About first. [Details, cause and repair](docs/calibration.md).
 
 ## Three firmware modes
 
