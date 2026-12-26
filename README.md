@@ -8,6 +8,8 @@ This is primarily a community integration and experiment, not a rewrite of the u
 
 > **Experimental:** the combined image has been checked in software and a Cortex-M4 emulator, but not fully tested on real hardware. Compatibility with other revisions and recovery are not guaranteed. Do not use this for safety-critical measurements.
 
+> **Do not install this image on a scope that has stock V2.0.x.** It contains stock V1.0.3, which overwrites half of the calibration that V2.0.x keeps in flash at `0x08006000`. On one device that ran V2.0.5, a 3.1 V signal then read as 37.6 V, AUTO chose the wrong range, and the stock auto-correction hung until the saved calibration was restored. Check the version in the stock firmware under About first.
+
 ## Three firmware modes
 
 | Power-on key | Mode |
@@ -74,6 +76,8 @@ The expected SHA-256 for the previously built combined image is `244e8e9d7958608
 
 ### Updating the instrument
 
+**Check About in the stock firmware first: if it shows V2.0.x, stop** (see the warning at the top). This applies to copying the BIN from Windows too, where nothing checks the version for you.
+
 Only after checking that the hardware and stock version match: charge the device, unplug the probe, retain a working original BIN and use a data-capable USB cable. With the instrument off, hold OK (wheel press) while switching on. Copy only your locally generated BIN to the DSO-510 update volume with Ready.TXT, then wait for the update to finish without disconnecting power. If the stock updater is still available and the new firmware does not work, use the known-good stock file. Recovery is not guaranteed. The original bootloader is not included in the combined image.
 
 ### Updating from macOS
@@ -86,11 +90,11 @@ Do not copy the BIN with Finder or `cp`: macOS writes service files and data in 
 ```
 
 1. Turn on Full Disk Access for Terminal in System Settings > Privacy & Security, then restart Terminal. Without it macOS refuses raw disk access. You can turn it off afterwards.
-2. Switch the scope off, unplug USB and start the script.
+2. Read the stock version in About, then switch the scope off, unplug USB and start the script. It asks for that version before writing and refuses to put V1.0.3 on a scope with V2.0.x.
 3. When asked, hold OK (press the wheel) and press POWER **without the cable**. When `Firmware upgrade` appears, plug in USB.
 4. Leave the scope alone until the script finishes.
 
-The script accepts only files with a known SHA-256: the combined image above and stock V1.0.3 and V2.0.5. The same command with a stock file is the way back. Tested on one device running V2.0.5: the combined image was written from macOS and read back identical. Going back to stock from macOS has not been tested on hardware.
+The script accepts only files with a known SHA-256: the combined image above and stock V1.0.3 and V2.0.5. The same command with a stock file is the way back. Tested on one device running V2.0.5: the combined image was written from macOS and read back identical, but using its V1.0.3 mode is what damaged the calibration there. The version question was added after that and was tested without a scope. Going back to stock from macOS has not been tested on hardware.
 
 ## Earlier experiment: on-device FFT
 

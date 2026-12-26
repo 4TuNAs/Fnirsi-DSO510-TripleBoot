@@ -17,6 +17,13 @@ KNOWN = {
     "ae8b83a5428da4aa660ef7033111316c4bdbd8d8bae218538e29b20d8aff4351": "FNIRSI 1.0.3 (stock)",
 }
 
+# Stock application inside each image: V1.0.3 and V2.0.x store calibration differently.
+STOCK = {
+    "244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9": 1,
+    "0afd2b1153f66920edfe763f714e3455751ee4d326d6dc852082a8e5c9394d28": 2,
+    "ae8b83a5428da4aa660ef7033111316c4bdbd8d8bae218538e29b20d8aff4351": 1,
+}
+
 
 def die(msg):
     sys.exit("STOP: " + msg)
@@ -30,6 +37,33 @@ def check_image(d):
     if not (0x20000000 < sp <= 0x20038000 and rst & 1 and APP < rst < APP + len(d) <= END):
         die("not a DSO-510 image")
     return KNOWN[sha]
+
+
+def check_version(img):
+    """Ask for the installed stock version and refuse a mix that damages calibration."""
+    new = STOCK[hashlib.sha256(img).hexdigest()]
+    print("\nOn the scope, open the stock firmware settings, then About, and read the version.")
+    print("If the stock firmware does not start, enter the last version you know it had.")
+    try:
+        text = input("Stock version on the scope (for example 2.0.5): ").strip()
+    except EOFError:
+        die("the version is required, nothing was written")
+    m = re.fullmatch(r"[vV]?(\d+)\.(\d+)(\.\d+)?", text)
+    if not m:
+        die("version not recognised: %r. Nothing was written" % text)
+    old = int(m[1])
+    if new == 1 and old != 1:
+        die("this file contains stock V1.0.3 and the scope has %s. V1.0.3 overwrites half of the\n"
+            "V2.0.x calibration, after which voltages and AUTO are wrong. Nothing was written." % text)
+    if new == 2 and old != 2:
+        print("WARNING: V1.0.3 does not store the second half of the calibration that V2.0.x reads.\n"
+              "After this update voltages and AUTO may be wrong.")
+        try:
+            ok = input("Type yes to continue: ").strip().lower() == "yes"
+        except EOFError:
+            ok = False
+        if not ok:
+            die("cancelled, nothing was written")
 
 
 def plan(root, img):
@@ -71,6 +105,10 @@ def main():
     print("File: %s, %d bytes, %s" % (os.path.basename(args[0]), len(img), check_image(img)))
     if write and os.geteuid() != 0:
         die("writing needs sudo")
+    if write:
+        check_version(img)
+    elif STOCK[hashlib.sha256(img).hexdigest()] == 1:
+        print("WARNING: do not write this file to a scope that has stock V2.0.x, it damages the calibration.")
     if find_disk():
         die("the scope is already in update mode. Switch it off and run the script again")
     guard = subprocess.Popen([os.path.join(HERE, "nomount"), "600"], stdout=subprocess.DEVNULL)
