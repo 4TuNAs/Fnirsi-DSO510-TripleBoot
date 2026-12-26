@@ -34,7 +34,7 @@ Charge the scope and disconnect the probe.
    ./firmware/macos/flash.sh path/to/DSO510_103_APRE_OPEN.bin
    ```
 
-3. Enter the Mac password, then the version from About.
+3. Type the version from About, then the Mac password.
 4. When asked, hold OK (press the wheel) and press POWER **without the cable**. When `Firmware upgrade` appears, plug in USB.
 5. Do not touch the scope until the script ends.
 
@@ -58,9 +58,31 @@ The script cannot read the version from the scope in update mode, so it relies o
 | V1.x | stock V2.0.5 | warning, continues only after `yes` |
 | empty or not a version | any | **refused** |
 
-`--check` asks nothing and writes nothing. It only warns if the file contains V1.0.3.
+`--check` writes nothing. It compares the versions only if you add `--stock-version`; otherwise it just warns if the file contains V1.0.3.
 
 A wrong answer defeats the check, so do not guess. The question was tested with simulated input, not in a real update.
+
+### If an AI agent runs the script
+
+Without a terminal to type in, the script does not guess: it stops and says what is missing. The agent has to:
+
+1. **Ask the owner to read the version in About** on the scope. Not guess it, and not take it from a file name, this guide or an earlier session.
+2. Pass the answer:
+
+   ```bash
+   ./firmware/macos/flash.sh --stock-version 1.0.3 path/to/DSO510_103_APRE_OPEN.bin
+   ```
+
+3. Let the owner enter the Mac password and press the buttons on the scope. If `sudo` cannot ask for the password, give the owner the command to run in Terminal.
+
+| Exit code | Meaning | What the agent does |
+| --- | --- | --- |
+| 3 | version missing or not recognised | asks the owner |
+| 4 | V1.0.3 refused on a V2.x scope | stops and explains; there is no override |
+| 5 | V2.0.5 on a V1.x scope needs consent | explains the risk; adds `--accept-calibration-risk` only if the owner agrees |
+| 1, 2 | other error, wrong arguments | reads the message |
+
+Code 4 must not be worked around by passing another version or copying the BIN by hand.
 
 ## 4. Check the scope
 

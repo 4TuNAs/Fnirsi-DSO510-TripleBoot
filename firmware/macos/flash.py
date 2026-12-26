@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Update an FNIRSI DSO-510 from macOS through its update mode (OK + POWER).
 
-  python3 flash.py FILE.bin             check the file and the device, write nothing
-  sudo python3 flash.py FILE.bin -w     write the file
+  python3 flash.py FILE.bin        check the file and the device, write nothing
+  python3 flash.py FILE.bin -w     write the file, asks for the Mac password
 
+Exit codes: 1 error, 2 wrong arguments, 3 version needed, 4 version refused, 5 consent needed.
 Normally started by flash.sh. Based on tools/macos from haku90/DSO-510-signals (MIT).
 """
-import fcntl, hashlib, os, re, struct, subprocess, sys, time
+import argparse, fcntl, hashlib, os, re, struct, subprocess, sys, time
 
 SEC, ROOT, DATA = 2048, 8, 17            # directory at 0x4000, data from 0x8800
 APP, END = 0x08007000, 0x080FF800
+NEED_VERSION, REFUSED, NEED_CONSENT = 3, 4, 5
 HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWN = {
     "244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9": "FNIRSI 1.0.3 + APRE-510 + Open Firmware",
@@ -39,31 +41,49 @@ def check_image(d):
     return KNOWN[sha]
 
 
-def check_version(img):
-    """Ask for the installed stock version and refuse a mix that damages calibration."""
+def stop(code, msg):
+    print("STOP: " + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def check_version(img, text, accept):
+    """Compare the stock version on the scope with the one in the file. Returns (version, accept)."""
     new = STOCK[hashlib.sha256(img).hexdigest()]
-    print("\nOn the scope, open the stock firmware settings, then About, and read the version.")
-    print("If the stock firmware does not start, enter the last version you know it had.")
-    try:
-        text = input("Stock version on the scope (for example 2.0.5): ").strip()
-    except EOFError:
-        die("the version is required, nothing was written")
-    m = re.fullmatch(r"[vV]?(\d+)\.(\d+)(\.\d+)?", text)
+    if text is None:
+        if not sys.stdin.isatty():
+            stop(NEED_VERSION, "the stock version on the scope is required, nothing was written.\n"
+                 "Ask the owner to open the stock firmware settings, then About, and read the version.\n"
+                 "Do not guess it and do not take it from a file name. Then run again with\n"
+                 "  --stock-version X.Y.Z")
+        print("\nOn the scope, open the stock firmware settings, then About, and read the version.")
+        print("If the stock firmware does not start, enter the last version you know it had.")
+        try:
+            text = input("Stock version on the scope (for example 2.0.5): ")
+        except EOFError:
+            text = ""
+    text = text.strip()
+    m = re.fullmatch(r"[vV]?([12])\.(\d+)(\.\d+)?", text)
     if not m:
-        die("version not recognised: %r. Nothing was written" % text)
+        stop(NEED_VERSION, "version not recognised: %r. Nothing was written" % text)
     old = int(m[1])
+    print("Stock version on the scope: %s" % text)
     if new == 1 and old != 1:
-        die("this file contains stock V1.0.3 and the scope has %s. V1.0.3 overwrites half of the\n"
-            "V2.0.x calibration, after which voltages and AUTO are wrong. Nothing was written." % text)
-    if new == 2 and old != 2:
+        stop(REFUSED, "this file contains stock V1.0.3 and the scope has %s. V1.0.3 overwrites half of the\n"
+             "V2.0.x calibration, after which voltages and AUTO are wrong. Nothing was written.\n"
+             "There is no option to override this. See docs/calibration.md" % text)
+    if new == 2 and old != 2 and not accept:
         print("WARNING: V1.0.3 does not store the second half of the calibration that V2.0.x reads.\n"
               "After this update voltages and AUTO may be wrong.")
+        if not sys.stdin.isatty():
+            stop(NEED_CONSENT, "the owner has to agree to this risk, nothing was written.\n"
+                 "If they do, run again with --accept-calibration-risk")
         try:
-            ok = input("Type yes to continue: ").strip().lower() == "yes"
+            accept = input("Type yes to continue: ").strip().lower() == "yes"
         except EOFError:
-            ok = False
-        if not ok:
-            die("cancelled, nothing was written")
+            accept = False
+        if not accept:
+            stop(NEED_CONSENT, "cancelled, nothing was written")
+    return text, accept
 
 
 def plan(root, img):
@@ -97,16 +117,22 @@ def mounted(disk):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "-w"]
-    write = "-w" in sys.argv
-    if len(args) != 1:
-        sys.exit(__doc__)
-    img = open(args[0], "rb").read()
-    print("File: %s, %d bytes, %s" % (os.path.basename(args[0]), len(img), check_image(img)))
-    if write and os.geteuid() != 0:
-        die("writing needs sudo")
-    if write:
-        check_version(img)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("file")
+    ap.add_argument("-w", dest="write", action="store_true", help="write the file")
+    ap.add_argument("--stock-version", metavar="X.Y.Z", help="version the owner read in About on the scope")
+    ap.add_argument("--accept-calibration-risk", action="store_true",
+                    help="the owner agreed to put V2.0.5 on a V1.0.x scope")
+    a = ap.parse_args()
+    write = a.write
+    img = open(a.file, "rb").read()
+    print("File: %s, %d bytes, %s" % (os.path.basename(a.file), len(img), check_image(img)), flush=True)
+    if write or a.stock_version is not None:
+        version, accept = check_version(img, a.stock_version, a.accept_calibration_risk)
+        if write and os.geteuid() != 0:
+            print("Enter the Mac password if asked.", flush=True)
+            os.execvp("sudo", ["sudo", "/usr/bin/python3", os.path.abspath(__file__), os.path.abspath(a.file),
+                               "-w", "--stock-version", version] + ["--accept-calibration-risk"] * accept)
     elif STOCK[hashlib.sha256(img).hexdigest()] == 1:
         print("WARNING: do not write this file to a scope that has stock V2.0.x, it damages the calibration.")
     if find_disk():
