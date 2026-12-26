@@ -1,0 +1,470 @@
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/json"
+	"io"
+	"math"
+	"net"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+//go:embed index.html
+var page string
+
+type Request struct {
+	Action, Port, Mode string
+	Rate               int
+	reply              chan State
+}
+type State struct {
+	Ports                                                   []string
+	Auto, Port, Mode, Hint, Error, FW, File, Last, RecError string
+	Running, Connected, Recording                           bool
+	Session, Frames, Samples, Gaps, Bad                     uint64
+	Size                                                    int64
+	Rate                                                    int
+	Blocks                                                  []Block
+}
+type Engine struct {
+	State
+	dev                    io.ReadWriteCloser
+	dec                    decoder
+	rec                    recorder
+	m                      Meta
+	next                   int64
+	wanted                 string
+	retry, since, lastScan time.Time
+	ready                  bool
+	demoNext               time.Time
+	demoT                  float64
+}
+
+func validPort(s string) bool {
+	if !strings.HasPrefix(s, "COM") || len(s) > 7 {
+		return false
+	}
+	n, e := strconv.Atoi(s[3:])
+	return e == nil && n > 0 && n <= 4096 && s == "COM"+strconv.Itoa(n)
+}
+func (e *Engine) scan() { e.Ports, e.Auto = ports(); e.lastScan = time.Now() }
+func (e *Engine) endrec() {
+	if err := e.rec.close(); err != nil {
+		e.RecError = err.Error()
+	}
+	e.Recording = false
+}
+func (e *Engine) record() {
+	e.RecError = ""
+	if err := e.rec.start(); err != nil {
+		e.RecError = err.Error()
+		return
+	}
+	e.File = e.rec.f.Name()
+	e.Recording = true
+	e.Size = 0
+}
+func (e *Engine) send(s string) bool {
+	if e.dev == nil {
+		return false
+	}
+	n, err := e.dev.Write([]byte(s + "\n"))
+	if err != nil || n != len(s)+1 {
+		e.disconnect()
+		return false
+	}
+	return true
+}
+func (e *Engine) disconnect() {
+	if e.dev != nil {
+		e.dev.Close()
+		e.dev = nil
+	}
+	e.Connected = false
+	e.ready = false
+	e.retry = time.Now().Add(time.Second)
+	e.Hint = "Ожидание USB"
+	if e.Recording {
+		e.endrec()
+		e.RecError = "Связь прервалась. Запись завершена."
+	}
+}
+func (e *Engine) stop() {
+	if e.dev != nil && e.ready {
+		e.send("STOP")
+	}
+	e.Running = false
+	e.endrec()
+	e.disconnect()
+	e.Hint = "Остановлено"
+	e.wanted = ""
+}
+func (e *Engine) reset() {
+	e.Session++
+	e.m = Meta{}
+	e.next = 0
+	e.Blocks = nil
+	e.Frames = 0
+	e.Samples = 0
+	e.Gaps = 0
+	e.Bad = 0
+	e.dec = decoder{}
+	e.Last = ""
+	e.FW = ""
+	e.Error = ""
+}
+func (e *Engine) request(q Request) {
+	switch q.Action {
+	case "scan":
+		e.scan()
+	case "start":
+		if command(q.Mode, q.Rate) == "" || !(q.Port == "auto" || q.Port == "demo" || validPort(q.Port)) {
+			e.Error = "Проверьте параметры"
+			return
+		}
+		e.stop()
+		e.reset()
+		e.Mode = q.Mode
+		e.Rate = q.Rate
+		e.wanted = q.Port
+		e.Port = q.Port
+		e.Running = true
+		e.retry = time.Time{}
+		e.RecError = ""
+		e.Hint = "Поиск прибора"
+		if q.Port == "demo" {
+			e.Connected = true
+			e.FW = "DEMO"
+			e.Hint = "Демо"
+			e.demoNext = time.Now()
+			e.demoT = 0
+		}
+	case "stop":
+		e.stop()
+	case "record":
+		if e.Recording {
+			e.endrec()
+		} else if e.Running && e.Connected && e.Mode != "single" {
+			e.record()
+		}
+	case "folder":
+		if os.MkdirAll(outputDir(), 0755) == nil {
+			folder(outputDir())
+		}
+	case "info":
+		if e.ready {
+			e.send("INFO?")
+		}
+	}
+}
+func (e *Engine) add(b Block) {
+	if e.Recording {
+		if e.rec.size >= 96<<20 {
+			e.endrec()
+			if e.RecError == "" {
+				e.record()
+			}
+		}
+		if e.Recording {
+			if err := e.rec.add(b, e.Frames); err != nil {
+				e.RecError = err.Error()
+				e.endrec()
+			}
+			e.Size = e.rec.size
+		}
+	}
+	e.Samples += uint64(len(b.Data))
+	if b.Frame {
+		e.Blocks = nil
+	}
+	if len(e.Blocks) >= 2048 {
+		e.Blocks = e.Blocks[1024:]
+	}
+	b.Data = append([]byte(nil), b.Data...)
+	e.Blocks = append(e.Blocks, b)
+	if e.Mode == "single" {
+		e.stop()
+		e.Hint = "Один кадр"
+	}
+}
+func (e *Engine) packet(t byte, p []byte) {
+	if !e.Running {
+		return
+	}
+	if t == 1 {
+		var fw, mode string
+		for _, ln := range strings.Split(string(p), "\n") {
+			k, v, _ := strings.Cut(ln, "=")
+			if k == "fw" {
+				fw = v
+			}
+			if k == "mode" {
+				mode = v
+			}
+		}
+		if fw == "" {
+			return
+		}
+		e.FW = fw
+		if !e.ready {
+			e.ready = true
+			e.Connected = true
+			e.Hint = "Подключено"
+			e.Error = ""
+			e.send(command(e.Mode, e.Rate))
+		} else if mode == "idle" && e.Mode == "log" && e.m.Rate > 0 {
+			e.stop()
+			e.Hint = "Лог остановлен прибором"
+		}
+		return
+	}
+	if !e.ready {
+		return
+	}
+	switch t {
+	case 2:
+		if e.Mode == "log" {
+			return
+		}
+		m, ok := decodeMeta(p, true)
+		if !ok {
+			e.dec.Bad++
+			return
+		}
+		e.Frames++
+		e.add(Block{m, -int64(m.Idx), p[23:], true})
+	case 3:
+		if e.Mode != "log" {
+			return
+		}
+		m, ok := decodeMeta(p, false)
+		if !ok {
+			e.m = Meta{}
+			e.dec.Bad++
+			return
+		}
+		e.m = m
+	case 4:
+		if e.Mode != "log" || e.m.Rate == 0 || len(p) <= 4 {
+			return
+		}
+		delta := uint32(le.Uint32(p) - uint32(e.next))
+		if delta > 0x80000000 {
+			e.dec.Bad++
+			return
+		}
+		e.Gaps += uint64(delta)
+		e.next += int64(delta)
+		e.add(Block{e.m, e.next, p[4:], false})
+		e.next += int64(len(p) - 4)
+	case 5:
+		if len(p) == 8 && e.Mode == "log" {
+			delta := uint32(le.Uint32(p) - uint32(e.next))
+			if delta <= 0x80000000 {
+				e.next += int64(delta)
+				e.Gaps += uint64(delta)
+			}
+		}
+	case 6:
+		e.Last = string(p)
+	case 7:
+		e.stop()
+		e.Error = string(p)
+	}
+}
+func (e *Engine) demo() {
+	if time.Now().Before(e.demoNext) {
+		return
+	}
+	frame := e.Mode != "log"
+	rate := e.Rate
+	n := rate / 40
+	idx := 0
+	start := e.next
+	if frame {
+		rate = 500000
+		n = 4096
+		idx = 2048
+		start = -2048
+		e.Frames++
+	}
+	m := Meta{Rate: rate, Vdiv: 500, DC: 1, Zero: 128, Level: 128, Trig: 1, Idx: idx}
+	b := make([]byte, n)
+	hz := math.Min(1000, float64(rate)/20)
+	for i := range b {
+		x := 2 * math.Pi * float64(start+int64(i)) * hz / float64(rate)
+		b[i] = byte(math.Round(128 + 72*math.Sin(x) + 12*math.Sin(3*x) + 2*math.Sin(17*x+e.demoT)))
+	}
+	e.demoT += .14
+	e.add(Block{m, start, b, frame})
+	e.next += int64(n)
+	e.demoNext = e.demoNext.Add(25 * time.Millisecond)
+	if time.Since(e.demoNext) > time.Second {
+		e.demoNext = time.Now()
+	}
+}
+func (e *Engine) tick(buf []byte) {
+	if e.Recording {
+		if err := e.rec.flush(); err != nil {
+			e.endrec()
+			e.RecError = err.Error()
+		}
+	}
+	if !e.Running {
+		return
+	}
+	if e.wanted == "demo" {
+		e.demo()
+		return
+	}
+	if e.dev == nil {
+		if time.Now().Before(e.retry) {
+			return
+		}
+		e.scan()
+		port := e.wanted
+		if port == "auto" {
+			port = e.Auto
+		}
+		e.retry = time.Now().Add(time.Second)
+		if port == "" {
+			e.Hint = "Ожидание DSO-510"
+			return
+		}
+		dev, err := openDevice(port)
+		if err != nil {
+			e.Error = port + " · " + err.Error()
+			return
+		}
+		e.reset()
+		e.Port = port
+		e.dev = dev
+		e.since = time.Now()
+		e.Hint = "Запрос INFO"
+		e.send("INFO?")
+		return
+	}
+	n, err := e.dev.Read(buf)
+	if err != nil {
+		e.disconnect()
+		return
+	}
+	if n > 0 {
+		e.dec.feed(buf[:n], e.packet)
+		e.Bad = e.dec.Bad
+	}
+	if !e.ready && e.Running && time.Since(e.since) > 3*time.Second {
+		e.stop()
+		e.Error = "Нет ответа Open Firmware. Проверьте режим и COM-порт."
+	}
+}
+func loop(ch chan Request) {
+	e := &Engine{}
+	e.Hint = "Готов к запуску"
+	e.scan()
+	buf := make([]byte, 32768)
+	for {
+		select {
+		case q := <-ch:
+			if q.Action == "quit" {
+				e.stop()
+				q.reply <- e.State
+				return
+			}
+			e.request(q)
+			s := e.State
+			if q.Action == "poll" {
+				e.Blocks = nil
+			} else {
+				s.Blocks = nil
+			}
+			q.reply <- s
+		default:
+			if e.dev == nil {
+				time.Sleep(4 * time.Millisecond)
+			}
+			e.tick(buf)
+		}
+	}
+}
+func main() {
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		panic(err)
+	}
+	host := ln.Addr().String()
+	origin := "http://" + host
+	key := rand.Text()
+	url := origin + "/" + key + "/"
+	ch := make(chan Request)
+	go loop(ch)
+	beat := make(chan bool, 1)
+	quit := make(chan bool, 1)
+	srv := &http.Server{ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 8 * time.Second}
+	srv.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
+		if r.Host != host {
+			http.NotFound(w, r)
+			return
+		}
+		if r.Method == "GET" && r.URL.Path == "/"+key+"/" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			io.WriteString(w, page)
+			return
+		}
+		if r.Method != "POST" || r.URL.Path != "/"+key+"/control" || r.Header.Get("Origin") != origin {
+			http.NotFound(w, r)
+			return
+		}
+		var q Request
+		if json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q) != nil {
+			http.Error(w, "bad request", 400)
+			return
+		}
+		select {
+		case beat <- true:
+		default:
+		}
+		if q.Action == "quit" {
+			select {
+			case quit <- true:
+			default:
+			}
+			io.WriteString(w, "{}")
+			return
+		}
+		q.reply = make(chan State, 1)
+		select {
+		case ch <- q:
+		case <-r.Context().Done():
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(<-q.reply)
+	})
+	go srv.Serve(ln)
+	browse(url)
+	timer := time.NewTimer(90 * time.Second)
+	for {
+		select {
+		case <-beat:
+			timer.Reset(120 * time.Second)
+			continue
+		case <-quit:
+		case <-timer.C:
+		}
+		break
+	}
+	q := Request{Action: "quit", reply: make(chan State, 1)}
+	ch <- q
+	<-q.reply
+	srv.Close()
+}

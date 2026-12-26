@@ -12,3 +12,7 @@ firmware/*.png
 /*.bin
 .DS_Store
 Thumbs.db
+
+# Keep generated images local; retain only small public upstream test vectors.
+/experiments/spectrum-analyzer/*.bin
+!/studio/src/testdata/*.bin

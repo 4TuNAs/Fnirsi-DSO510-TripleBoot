@@ -1,0 +1,13 @@
+1kHz window 0 1000 -2.8
+1kHz window 1 996 -3.8
+1kHz window 2 999 -2.6
+27 frequency/window tests passed
+DC, clipping, amplitude, MAX and AVG passed
+factory passed 0x8007184 0 frames
+apre passed 0x809f91c 0 frames
+menu1 passed 0x8007184 1 frames
+menu2 passed 0x809f91c 2 frames
+menu3 passed 0x8050ae0 2 frames
+mode passed 0x8050ae0 0 frames
+fft passed 0x8050024 3 frames
+9 active-low buttons and 76800 pixel transaction passed

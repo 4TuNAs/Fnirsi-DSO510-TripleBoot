@@ -1,0 +1,83 @@
+# FNIRSI DSO-510 Triple Boot
+
+**An unofficial experimental launcher for the original DSO-510 firmware, APRE-510 and DSO-510 Open Firmware, plus a desktop oscilloscope application.**
+
+I really liked the community projects for this little oscilloscope and wanted other owners to try them without giving up the original firmware. On my early DSO-510, the official V2.0.5 update stopped displaying a known 1 kHz test signal. Factory reset did not help; reverting to V1.0.3 restored normal operation. That is why this project keeps the V1.0.3 application.
+
+This is primarily a community integration and experiment, not a rewrite of the upstream projects. Very little of the implementation was written manually: AI-assisted development was used extensively to assemble, adapt and test the code. Credit for the existing firmware belongs to the original authors.
+
+> **Experimental:** the combined image has been checked in software and a Cortex-M4 emulator, but not fully tested on real hardware. Compatibility with other revisions and recovery are not guaranteed. Do not use this for safety-critical measurements.
+
+## Three firmware modes
+
+| Power-on key | Mode |
+| --- | --- |
+| POWER | Graphical boot menu |
+| UP + POWER | Original FNIRSI V1.0.3 oscilloscope and generator |
+| RUN + POWER | APRE-510 v0.49 serial/line analyzer |
+| MODE + POWER | Open Firmware 1.0.0: oscilloscope, generator, CSV, USB streaming |
+| OK + POWER | Original firmware update mode |
+
+Choose from the menu with the arrow keys or wheel, confirm with OK or RUN. To change applications, power off and restart. The following menu captures are **rendered by the emulator**, not photographs of a physical device.
+
+<p align="center">
+<img src="docs/images/menu-stock.png" width="270" alt="FNIRSI menu selection">
+<img src="docs/images/menu-apre.png" width="270" alt="APRE selection">
+<img src="docs/images/menu-open.png" width="270" alt="Open Firmware selection">
+</p>
+
+## DSO-510 Studio (Windows x64)
+
+[Download Studio 1.0 (ZIP)](downloads/DSO510_Studio_Win64.zip) · [Source code](studio/src/) · [Russian user guide](studio/README_RU.txt)
+
+![DSO-510 Studio running with a synthetic demo signal](docs/images/studio-demo.png)
+
+A standalone Go desktop companion for **Open Firmware**. It uses a local browser UI on loopback; Python and Qt are not needed. Supports live and single-frame capture, logging up to 500 kS/s (firmware protocol), FFT up to 65,536 points, four windows, Max Hold, voltage/time cursors, UART 8N1 decoding, reference overlay, CSV/PNG export and demo mode. Hardware input settings remain on the device. Do not use it with stock/APRE modes.
+
+Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
+
+## Build the firmware locally (Linux / WSL)
+
+The stock and APRE binary images are **not distributed in this repository**. Obtain the exact donor files from their original sources and keep a known-good stock file for recovery.
+
+1. Download `APP_DSO-510_V1.0.3_241009.bin` from [FNIRSI firmware downloads](https://www.fnirsi.com/pages/manuals-firmwares?category=digital-oscilloscope).
+2. Download `DSO510_V2.0.5_APRE-510_v0.49.bin` from [APRE-510's original repository](https://github.com/zeromem0/apre-510/tree/main/bin).
+3. From this repository's root, place those files in `inputs/`, then run:
+
+```bash
+python3 firmware/prepare_donor.py inputs/APP_DSO-510_V1.0.3_241009.bin inputs/DSO510_V2.0.5_APRE-510_v0.49.bin inputs/dual.bin
+git -c core.autocrlf=false clone https://github.com/jRossel0310/FNIRSIDSO510-Firmware.git firmware/upstream
+git -C firmware/upstream checkout --detach 7fccb303e37f990ffef4888f9dc6dbfa55d68431
+cd firmware
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 check.py
+python3 build.py ../inputs/dual.bin
+python3 test.py --preview
+make -C upstream/tests run
+sha256sum DSO510_103_APRE_OPEN.bin
+```
+
+The expected SHA-256 for the previously built combined image is `244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9` (670632 bytes). The donor preparation script verifies the two input hashes and the resulting donor hash before writing anything. Build instructions in [Russian](firmware/README_RU.md). Requires Bash, make, GNU sed, a host C compiler and Python 3.
+
+### Updating the instrument
+
+Only after checking that the hardware and stock version match: charge the device, unplug the probe, retain a working original BIN and use a data-capable USB cable. With the instrument off, hold OK (wheel press) while switching on. Copy only your locally generated BIN to the DSO-510 update volume with Ready.TXT, then wait for the update to finish without disconnecting power. If the stock updater is still available and the new firmware does not work, use the known-good stock file. Recovery is not guaranteed. The original bootloader is not included in the combined image.
+
+## Earlier experiment: on-device FFT
+
+The earlier [Spectrum Analyzer experiment](experiments/spectrum-analyzer/) is documented separately; it is **not part of the current triple-boot image**. 4096-point FFT, selectable spans and windows, marker, averaging and max hold. Frequency and amplitude accuracy have not been verified on hardware.
+
+![Experimental FFT screen, emulator preview](docs/images/fft-spectrum.png)
+
+SDR/radio experiments were removed; receiving a usable radio signal was not demonstrated.
+
+## Credits and related projects
+
+- [Jacob Rossel / jRossel0310 — FNIRSIDSO510-Firmware](https://github.com/jRossel0310/FNIRSIDSO510-Firmware), [pinned source revision](https://github.com/jRossel0310/FNIRSIDSO510-Firmware/tree/7fccb303e37f990ffef4888f9dc6dbfa55d68431), MIT. The original [PC tools](https://github.com/jRossel0310/FNIRSIDSO510-Firmware/tree/main/tools) are also available there.
+- [zeromem0 — APRE-510 protocol analyzer](https://github.com/zeromem0/apre-510), [web analyzer](https://zeromem0.github.io/apre/), [firmware files](https://github.com/zeromem0/apre-510/tree/main/bin).
+- [ArteryTek AT32F403A/407 firmware library](https://github.com/ArteryTek/AT32F403A_407_Firmware_Library) and [FNIRSI](https://www.fnirsi.com/) for the original instrument, firmware and hardware references.
+- Third-party notices are retained in the source files and included license files. The original stock/APRE binaries remain subject to their authors' terms. No affiliation or endorsement is implied.
+
+Feedback from owners of different DSO-510 hardware revisions is welcome. Please include the original firmware version, hardware revision if known, and what you tested. 
