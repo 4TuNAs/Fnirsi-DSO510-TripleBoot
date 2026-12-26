@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 firmware/upstream/
 firmware/build/
+studio/build/
+studio/dist/
+firmware/macos/nomount
 firmware/*.bin
 firmware/*.png
 *.exe

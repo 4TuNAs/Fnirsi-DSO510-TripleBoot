@@ -134,7 +134,7 @@ func ports() (all []string, auto string) {
 	}
 	return
 }
-func browse(url string) {
+func browse(url string) bool {
 	for _, key := range []string{"ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"} {
 		dir := os.Getenv(key)
 		if dir == "" {
@@ -144,12 +144,13 @@ func browse(url string) {
 			exe := filepath.Join(dir, p)
 			if _, err := os.Stat(exe); err == nil {
 				if exec.Command(exe, "--app="+url, "--window-size=1440,940").Start() == nil {
-					return
+					return false
 				}
 			}
 		}
 	}
 	syscall.NewLazyDLL("shell32.dll").NewProc("ShellExecuteW").Call(0, uintptr(unsafe.Pointer(ptr("open"))), uintptr(unsafe.Pointer(ptr(url))), 0, 0, 1)
+	return false
 }
 func folder(dir string) {
 	exec.Command(filepath.Join(os.Getenv("SystemRoot"), "explorer.exe"), dir).Start()

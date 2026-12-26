@@ -9,7 +9,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -45,13 +44,6 @@ type Engine struct {
 	demoT                  float64
 }
 
-func validPort(s string) bool {
-	if !strings.HasPrefix(s, "COM") || len(s) > 7 {
-		return false
-	}
-	n, e := strconv.Atoi(s[3:])
-	return e == nil && n > 0 && n <= 4096 && s == "COM"+strconv.Itoa(n)
-}
 func (e *Engine) scan() { e.Ports, e.Auto = ports(); e.lastScan = time.Now() }
 func (e *Engine) endrec() {
 	if err := e.rec.close(); err != nil {
@@ -360,7 +352,7 @@ func (e *Engine) tick(buf []byte) {
 	}
 	if !e.ready && e.Running && time.Since(e.since) > 3*time.Second {
 		e.stop()
-		e.Error = "Нет ответа Open Firmware. Проверьте режим и COM-порт."
+		e.Error = "Нет ответа Open Firmware. Проверьте режим и порт."
 	}
 }
 func loop(ch chan Request) {
@@ -451,7 +443,12 @@ func main() {
 		json.NewEncoder(w).Encode(<-q.reply)
 	})
 	go srv.Serve(ln)
-	browse(url)
+	if browse(url) {
+		select {
+		case quit <- true:
+		default:
+		}
+	}
 	timer := time.NewTimer(90 * time.Second)
 	for {
 		select {

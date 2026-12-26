@@ -9,5 +9,5 @@ func ports() ([]string, string) { return nil, "" }
 func openDevice(name string) (io.ReadWriteCloser, error) {
 	return nil, fmt.Errorf("Windows COM required")
 }
-func browse(url string) { fmt.Println(url) }
-func folder(dir string) { fmt.Println(dir) }
+func browse(url string) bool { fmt.Println(url); return false }
+func folder(dir string)      { fmt.Println(dir) }
