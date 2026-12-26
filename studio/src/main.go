@@ -412,8 +412,16 @@ func main() {
 			io.WriteString(w, page)
 			return
 		}
-		if r.Method != "POST" || r.URL.Path != "/"+key+"/control" || r.Header.Get("Origin") != origin {
+		if r.Method != "POST" || r.Header.Get("Origin") != origin || (r.URL.Path != "/"+key+"/control" && r.URL.Path != "/"+key+"/save") {
 			http.NotFound(w, r)
+			return
+		}
+		if r.URL.Path == "/"+key+"/save" {
+			http.NewResponseController(w).SetReadDeadline(time.Now().Add(time.Minute))
+			http.NewResponseController(w).SetWriteDeadline(time.Now().Add(time.Minute))
+			if err := saveFile(outputDir(), r.URL.Query().Get("name"), http.MaxBytesReader(w, r.Body, 512<<20)); err != nil {
+				http.Error(w, err.Error(), 400)
+			}
 			return
 		}
 		var q Request

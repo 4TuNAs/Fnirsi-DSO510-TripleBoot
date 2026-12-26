@@ -2,9 +2,12 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"time"
 )
@@ -85,4 +88,29 @@ func (r *recorder) add(b Block, num uint64) error {
 		return e
 	}
 	return r.flush()
+}
+
+var saveName = regexp.MustCompile(`^DSO510_[A-Za-z0-9_.]{1,80}\.(csv|png)$`)
+
+// Файл появляется целиком или не появляется, готовые файлы не перезаписываются.
+func saveFile(dir, name string, r io.Reader) error {
+	if !saveName.MatchString(name) {
+		return errors.New("недопустимое имя файла")
+	}
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	path := filepath.Join(dir, name)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(f, r)
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if err != nil {
+		os.Remove(path)
+	}
+	return err
 }
