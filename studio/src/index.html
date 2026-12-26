@@ -116,7 +116,7 @@ function doUart(){
  }catch(err){uartRows=[];txt('uartInfo',err.message);txt('bytes','')}
  $('uartSave').disabled=!uartRows.length
 }
-$('uart').onclick=()=>{if(!data)return;let l=Math.floor(x0*data.v.length),h=Math.ceil(x1*data.v.length);uartData={m:data.m,first:data.first+l,v:data.v.slice(l,h)};doUart();$('serial').showModal()};
+$('uart').onclick=()=>{if(!data)return;let [l,h]=visible(data);uartData={m:data.m,first:data.first+l,v:data.v.slice(l,h)};doUart();$('serial').showModal()};
 $('uartClose').onclick=()=>$('serial').close();
 $('decode').onclick=doUart;
 $('uartSave').onclick=()=>download(new Blob(['time_s,byte_dec,byte_hex\n',uartRows.map(([t,b])=>t.toFixed(9)+','+b+','+b.toString(16).padStart(2,'0')).join('\n')]),'uart.csv');
@@ -124,7 +124,7 @@ $('spectrumSave').onclick=()=>{if(!ft)return;let rows=['frequency_hz,peak_dbv\n'
 
 let timer;function toast(s){txt('toast',s);$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3600)}
 const num=(v,d=4)=>Number.isFinite(v)?String(+v.toPrecision(d)):'—';
-function eng(v,u,d=4){if(!Number.isFinite(v))return '—';if(Math.abs(v)<1e-14)v=0;let a=Math.abs(v),k=!a?0:clamp(Math.floor(Math.log10(a)/3),-3,3);return num(v/1000**k,d)+' '+['н','мк','м','','к','М','Г'][k+3]+u}
+function eng(v,u,d=4){if(!Number.isFinite(v))return '—';if(Math.abs(v)<1e-14)v=0;v=+v.toPrecision(d);let a=Math.abs(v),k=!a?0:clamp(Math.floor(Math.log10(a*(1+1e-12))/3),-3,3);return num(v/1000**k,d)+' '+['н','мк','м','','к','М','Г'][k+3]+u}
 const V=v=>eng(v,'В'),Hz=v=>eng(v,'Гц'),T=v=>eng(v,'с'),count=n=>Number(n||0).toLocaleString('ru-RU');
 const keys=['Частота','Размах Vpp','Период','RMS','Минимум','Максимум','Среднее DC','AC RMS','Заполнение','Длит. импульса','Фронт 10–90%','Спад 90–10%'];
 $('metrics').innerHTML=keys.map((k,i)=>'<div><small>'+k+'</small><b id="m'+i+'">—</b></div>').join('');
@@ -150,8 +150,17 @@ function measure(a,l,h,rate){
    if(v<=mid-band&&edge>=0){up=false;if(armed){width+=edge-last;w++;armed=false}edge=-1}
   }
  }
- let period=cycles?(last-first)/(cycles*rate):NaN,pulse=w?width/(w*rate):NaN;
+ let period=calm(cycles?(last-first)/(cycles*rate):NaN),pulse=w?width/(w*rate):NaN;
  return [Hz(1/period),V(pp),T(period),V(Math.sqrt(ss/n)),V(lo),V(hi),V(mean),V(Math.sqrt(Math.max(0,ss/n-mean*mean))),Number.isFinite(pulse/period)?num(100*pulse/period,3)+' %':'—',T(pulse),nr&&rise/nr>=1?T(rise/nr/rate):'—',nf&&fall/nf>=1?T(fall/nf/rate):'—']
+}
+// Среднее по последним кадрам, чтобы младшая цифра не дрожала; скачок больше 1 % начинает заново.
+let calmed=[],calmFor=null;
+function calm(p){
+ if(!data?.frame||!S.Running||held||!Number.isFinite(p)){calmed=[];return p}
+ let avg=()=>calmed.reduce((x,y)=>x+y,0)/calmed.length;
+ if(calmed.length&&Math.abs(p/avg()-1)>.01)calmed=[];
+ if(calmFor!==data||!calmed.length){calmFor=data;calmed.push(p);if(calmed.length>24)calmed.shift()}
+ return avg()
 }
 function fft(a,end,n,win){
  let r=new Float64Array(n),im=new Float64Array(n),mean=0,sum=0;
@@ -173,11 +182,28 @@ function getPeaks(a,df){
 }
 const LIMIT=5000000;
 let ring=new Float32Array(0),codes=new Uint8Array(0),write=0,filled=0,next=0,lastM=null;
-function resetRing(){write=filled=next=0;lastM=null}
+function resetRing(){write=filled=next=0;lastM=null;hist=[]}
+// Триггер стоит в кадре на разном месте: окно вокруг него общее для последних кадров, чтобы T не двигалась.
+let hist=[],histKey='',pre=0,post=0;
+function steady(d){
+ let n=d.v.length,i=-d.first,key=d.m.Rate+'-'+n;if(S.Mode==='single'||i<0||i>=n)return d;
+ if(key!==histKey||!hist.length){histKey=key;hist=[];pre=post=n}
+ hist.push(i);if(hist.length>64)hist.shift();
+ let a=Math.min(...hist),b=n-Math.max(...hist);
+ let gap=n>>6;if(a<pre||a>pre+n/4)pre=Math.max(0,a-gap);if(b<post||b>post+n/4)post=Math.max(0,b-gap);
+ if(pre+post>=n/2){d.base=i-pre;d.len=pre+post;d.pre=pre}return d
+}
+// При смене границ окна увеличенный участок остаётся на том же времени.
+let shown=null;
+function keepZoom(d){
+ let s=shown;shown=d;if(!s?.len||!d?.len||s.m.Rate!==d.m.Rate||s.len===d.len&&s.pre===d.pre||x0<=0&&x1>=1)return;
+ let w=Math.min(1,(x1-x0)*s.len/d.len);x0=clamp((x0*s.len-s.pre+d.pre)/d.len,0,1-w);x1=x0+w
+}
+function visible(d){let n=d.len||d.v.length,b=d.base||0;return [b+Math.min(n-1,Math.floor(x0*n)),b+Math.min(n,Math.ceil(x1*n))]}
 function ingest(b){
  const m=b.M,str=atob(b.Data),scale=m.Vdiv*.00004*(m.X10?10:1),n=str.length;
  if(b.Frame){let v=new Float32Array(n),raw=new Uint8Array(n);for(let i=0;i<n;i++){raw[i]=str.charCodeAt(i);v[i]=(raw[i]-m.Zero)*scale}
- return {m,v,raw,first:b.First,frame:true}}
+ return steady({m,v,raw,first:b.First,frame:true})}
  if(!ring.length){ring=new Float32Array(LIMIT);codes=new Uint8Array(LIMIT)}
  if(lastM&&(lastM.Rate!==m.Rate||next>b.First))resetRing();
  let gap=Math.min(LIMIT,b.First-next);
@@ -230,8 +256,8 @@ function cross(r,x,color,label){
  if(label){g.fillStyle=color;g.fillRect(x-8,T,16,16);g.textAlign='center';g.fillStyle='#10131b';g.fillText(label,x,T+8)}
 }
 function draw(){
- dirty=false;const a=data?.v||[],n=a.length,m=data?.m||{},rate=m.Rate||1,first=data?.first||0;
- let l=n?Math.min(n-1,Math.floor(x0*n)):0,h=Math.min(n,Math.max(l+1,Math.ceil(x1*n))),t0=n?(first+l)/rate:0,t1=n?(first+Math.max(l+1,h-1))/rate:1;
+ dirty=false;keepZoom(data);const a=data?.v||[],n=a.length,m=data?.m||{},rate=m.Rate||1,first=data?.first||0;
+ let [l,h]=n?visible(data):[0,0];h=Math.min(n,Math.max(l+1,h));let t0=n?(first+l)/rate:0,t1=n?(first+Math.max(l+1,h-1))/rate:1;
  let end=h;while(end>l&&!Number.isFinite(a[end-1]))end--;let begin=end;
  while(begin>l&&Number.isFinite(a[begin-1]))begin--;
  let stats=measure(a,begin,end,rate);keys.forEach((s,i)=>txt('m'+i,stats[i]||'—'));
@@ -325,7 +351,7 @@ $('png').onclick=()=>{
  g.font='14px monospace';g.fillText('F '+$('m0').textContent+'   Vpp '+$('m1').textContent+'   RMS '+$('m3').textContent+'   '+(view==='time'?'':$('peak').textContent+'  '+$('win').value),20,y+29);out.toBlob(b=>download(b,'png'))
 };
 $('csv').onclick=()=>{
- let {m,first,v,raw}=data;const l=Math.floor(x0*v.length),h=Math.ceil(x1*v.length);
+ let {m,first,v,raw}=data;const [l,h]=visible(data);
  let parts=['# DSO-510 Studio '+$('ch').textContent+'\n# sample_rate_hz='+m.Rate+'\n# trigger_index='+(-first-l)+'\n' + (m.Vdiv?'# volts_per_div='+m.Vdiv*.001*(m.X10?10:1)+'\n# coupling='+(m.DC?'DC':'AC')+'\n# probe='+(m.X10?10:1)+'\n':'')+'time_s,volts,adc_code\n'];
  let rows=[];for(let i=l;i<h;i++){if(Number.isFinite(v[i]))rows.push(((first+i)/m.Rate).toFixed(9)+','+v[i].toFixed(6)+','+(raw?raw[i]:'')+'\n');if(rows.length>=16384){parts.push(rows.join(''));rows=[]}}
  parts.push(rows.join(''));download(new Blob(parts,{type:'text/csv'}),'csv')
