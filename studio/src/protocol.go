@@ -8,7 +8,7 @@ import (
 
 var le = binary.LittleEndian
 var rates = []int{1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000}
-var maxlen = []int{0, 512, 8215, 12, 1028, 8, 64, 64}
+var maxlen = []int{0, 512, 8215, 12, 1028, 8, 64, 64, 512}
 var table [256]uint16
 
 func init() {
@@ -55,7 +55,7 @@ func (d *decoder) feed(b []byte, cb func(byte, []byte)) {
 		}
 		typ := d.buf[2]
 		n := int(le.Uint16(d.buf[3:]))
-		if typ < 1 || typ > 7 || n > maxlen[typ] {
+		if typ < 1 || typ > 8 || n > maxlen[typ] {
 			d.buf = d.buf[1:]
 			continue
 		}

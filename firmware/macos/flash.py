@@ -14,6 +14,7 @@ APP, END = 0x08007000, 0x080FF800
 NEED_VERSION, REFUSED, NEED_CONSENT = 3, 4, 5
 HERE = os.path.dirname(os.path.abspath(__file__))
 KNOWN = {
+    "04f7e94bab5e31b959e64c4e27659bcf963dff4c89735382805bd4a05dfa5c0e": "FNIRSI 1.0.3 + APRE-510 + Open Firmware with USB control",
     "244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9": "FNIRSI 1.0.3 + APRE-510 + Open Firmware",
     "0afd2b1153f66920edfe763f714e3455751ee4d326d6dc852082a8e5c9394d28": "FNIRSI 2.0.5 (stock)",
     "ae8b83a5428da4aa660ef7033111316c4bdbd8d8bae218538e29b20d8aff4351": "FNIRSI 1.0.3 (stock)",
@@ -21,6 +22,7 @@ KNOWN = {
 
 # Stock application inside each image: V1.0.3 and V2.0.x store calibration differently.
 STOCK = {
+    "04f7e94bab5e31b959e64c4e27659bcf963dff4c89735382805bd4a05dfa5c0e": 1,
     "244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9": 1,
     "0afd2b1153f66920edfe763f714e3455751ee4d326d6dc852082a8e5c9394d28": 2,
     "ae8b83a5428da4aa660ef7033111316c4bdbd8d8bae218538e29b20d8aff4351": 1,
