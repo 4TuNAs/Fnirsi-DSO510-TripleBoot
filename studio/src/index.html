@@ -850,7 +850,7 @@ $('dSmooth').onclick=()=>{let t=drawn.slice();for(let i=0;i<400;i++){let s=0;for
 $('dClear').onclick=()=>{drawn.fill(.5);pick('draw')};
 $('dGrab').onclick=()=>{
  let d=data;if(!d)return toast('Нет сигнала на осциллографе');let [l,h]=region(d),v=d.v;
- if(!sel){let lo=Infinity,hi=-Infinity;for(let i=l;i<h;i++){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}let m=(lo+hi)/2,b=(hi-lo)*.1,arm=false,x=[];for(let i=l;i<h;i++){if(v[i]<m-b)arm=true;else if(arm&&v[i]>=m){x.push(i);arm=false}}if(x.length>1){l=x[0];h=x.at(-1)}}
+ if(!sel){let lo=Infinity,hi=-Infinity;for(let i=l;i<h;i++){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}let m=(lo+hi)/2,b=(hi-lo)*.1,arm=false,x=[],q=Math.round((h-l)/2);for(let i=Math.max(0,l-q);i<Math.min(v.length,h+q);i++){if(v[i]<m-b)arm=true;else if(arm&&v[i]>=m){x.push(i);arm=false}}if(x.length>1){let p=(x.at(-1)-x[0])/(x.length-1),even=x.every((k,i)=>Math.abs(k-x[0]-i*p)<=Math.max(2,p*.03));if(even){l=x.find(k=>k>=l&&k+p<v.length)??x[0];h=Math.round(l+p)}else{x=x.filter(k=>k>=l&&k<h);if(x.length>1){l=x[0];h=x.at(-1)}}}}
  let n=h-l,t=[];if(n<8)return toast('Слишком короткий участок');for(let i=0;i<400;i++)t.push(v[l+Math.floor(i*n/400)]);let lo=Math.min(...t),hi=Math.max(...t),pp=hi-lo;
  if(!(pp>.02))return toast('Сигнал слишком мал');drawn=Float32Array.from(t,x=>(x-lo)/pp);let a=clamp(Math.round(pp*10),1,30);
  waveLv=null;setAll({gfreq:clamp(Math.round(d.m.Rate/n),1,R)});level(a,(hi+lo)*5);pick('draw');toast(pp>3.05?'Скопировано с уменьшением до 3 В':'Сигнал скопирован в генератор')};
