@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/iotest"
@@ -146,5 +147,126 @@ func TestSaveFile(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, broken)); err == nil {
 		t.Fatal("left a partial file")
+	}
+}
+
+func TestCtl(t *testing.T) {
+	f := new(fake)
+	e := Engine{dev: f}
+	e.Running = true
+	e.Mode = "frames"
+	pack := func(k byte, s string) { e.packet(k, []byte(s)) }
+	e.request(Request{Action: "ctl", Cmd: "AUTO"})
+	pack(1, "fw=1.0.0\nmode=idle\nctl=1\n")
+	e.request(Request{Action: "ctl", Cmd: "AUTO"})
+	if f.String() != "FRAMES\nSTATE?\n" {
+		t.Fatal("sent before the state is known", f.String())
+	}
+	pack(8, "tdiv=99\nvdiv=6\noff=0\nlvl=1\npos=1\n")
+	if e.Ctl != nil {
+		t.Fatal("bad state accepted")
+	}
+	pack(8, "tdiv=13\nvdiv=6\noff=-3\nlvl=128\npos=150\nrun=1\n")
+	f.Reset()
+	for _, bad := range []string{"", "STOP", "SET vdiv 1\nSTOP", "SET vdiv 1;LOG 1000", "SET vdiv x", "POWER"} {
+		e.request(Request{Action: "ctl", Cmd: bad})
+	}
+	e.request(Request{Action: "ctl", Cmd: "SET off -20;SET vdiv 3;AUTO"})
+	if f.String() != "SET off -20\nSET vdiv 3\nAUTO\n" || e.Ctl["off"] != -3 {
+		t.Fatal(f.String(), e.Ctl)
+	}
+	pack(7, "ctl refused")
+	if !e.Running || e.Error != "" {
+		t.Fatal("refusal must not stop the stream")
+	}
+}
+
+func TestDemoScope(t *testing.T) {
+	var e Engine
+	e.request(Request{Action: "start", Port: "demo", Mode: "frames"})
+	shot := func(cmd string) (Meta, []byte) {
+		e.request(Request{Action: "ctl", Cmd: cmd})
+		e.Blocks = nil
+		e.demoNext = time.Now().Add(-time.Millisecond)
+		e.demo()
+		if len(e.Blocks) == 0 {
+			return Meta{}, nil
+		}
+		return e.Blocks[0].M, e.Blocks[0].Data
+	}
+	for k := range tdivs {
+		m, b := shot("SET tdiv " + strconv.Itoa(k))
+		screen := float64(m.Rate) * float64(tdivs[k]) * 1e-8
+		if b == nil || float64(len(b)) < 3.9*screen || float64(m.Idx) < screen/2-1 || float64(len(b)-m.Idx) < screen/2-1 {
+			t.Fatal(k, m, len(b))
+		}
+	}
+	if m, b := shot("AUTO"); m.Trig != 1 || m.Vdiv != 500 || bytes.IndexByte(b, 255) >= 0 {
+		t.Fatal(m)
+	}
+	if m, _ := shot("SET off 40"); m.Zero != 168 || e.Ctl["lvl"] != 243 {
+		t.Fatal(m, e.Ctl)
+	}
+	if _, b := shot("SET mode 1;SET lvl 5"); b != nil {
+		t.Fatal("normal mode must wait for the trigger")
+	}
+	if _, b := shot("SET lvl 243;SET mode 2"); b == nil || e.Ctl["run"] != 0 {
+		t.Fatal("single")
+	}
+	if _, b := shot("SET edge 1"); b != nil {
+		t.Fatal("stopped")
+	}
+}
+
+func TestDemoGenerator(t *testing.T) {
+	var e Engine
+	e.request(Request{Action: "start", Port: "demo", Mode: "log", Rate: 100000})
+	ctl := func(s string) {
+		if ctlLines(s) == nil {
+			t.Fatal("rejected", s)
+		}
+		e.request(Request{Action: "ctl", Cmd: s})
+	}
+	ctl("SET gamp 30;SET goff 15;SET ubaud 9600;SET gwave 10;UTX 0 4f4b;SEND 2")
+	if e.Ctl["utx"] != 1 {
+		t.Fatal("not sending")
+	}
+	b := e.demoRead(0, 100000, 400, true)
+	bit := func(k float64) bool { return b[int((k+.5)*100000/9600)] > 128 }
+	for i, want := range []byte{'O', 'K'} {
+		var got byte
+		for j := 0; j < 8; j++ {
+			if bit(float64(i*10 + 1 + j)) {
+				got |= 1 << j
+			}
+		}
+		if got != want || bit(float64(i*10)) || !bit(float64(i*10+9)) {
+			t.Fatal(i, got)
+		}
+	}
+	ctl("ARB 0 000fff;SET garb 5")
+	if e.gen.arb[1] != 1 || e.Ctl["gwave"] != 9 {
+		t.Fatal(e.gen.arb[:3], e.Ctl)
+	}
+	for _, bad := range []string{"ARB 0 12", "ARB 0 FFF", "UTX 0 4", "SEND", "SEND 1000"} {
+		if bad != "ARB 0 12" && ctlLines(bad) != nil {
+			t.Fatal("accepted", bad)
+		}
+	}
+}
+
+func TestPresets(t *testing.T) {
+	name := filepath.Join(t.TempDir(), "a", "generator.json")
+	if b, err := presets(name, nil); err != nil || string(b) != "[]" {
+		t.Fatal(string(b), err)
+	}
+	if _, err := presets(name, []byte("{}")); err == nil {
+		t.Fatal("object accepted")
+	}
+	if _, err := presets(name, []byte(`[{"n":1}]`)); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := presets(name, nil); string(b) != `[{"n":1}]` {
+		t.Fatal(string(b))
 	}
 }

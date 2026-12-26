@@ -6,16 +6,45 @@ body{margin:0;color:#e3edf6;background:var(--bg);font:14px -apple-system,'Segoe 
 button:hover,select:hover{background:#243647;border-color:#51697e}button:disabled,select:disabled{opacity:.41;cursor:default}select{font-weight:500;padding:0 7px}button svg{width:16px;height:16px}button.on,.seg .on{background:#1b3d3b;color:var(--mint);border-color:#347e70}button.main{background:var(--mint);border-color:transparent;color:#09201e;min-width:99px}button.live{background:#fbb97b}button.rec{color:#ff8490;background:#41232c;border-color:#884955}button.flat{background:transparent;border-color:transparent;color:var(--sub);padding:0 7px}button.flat:hover{background:#202d39;color:white}
 header,nav,footer,.row,.status,.title,.tools,.seg,.line,.grow{display:flex;align-items:center;gap:8px}header{padding:10px 18px;gap:13px;border-bottom:1px solid var(--line);background:#101721}h1{font-size:19px;letter-spacing:-.4px;margin:0;font-weight:650}h1 span{font-weight:400;color:#adbed2}.logo{width:34px;height:34px}.badge{color:var(--sub);font:11px var(--num);border:1px solid var(--line);padding:4px 7px;border-radius:4px}small,.sub{color:var(--sub);font-size:12px}.grow{flex:1}.status{font-size:13px;color:var(--sub)}.dot{width:7px;height:7px;background:currentColor;border-radius:50%}.good{color:var(--mint)!important}.warn{color:var(--orange)!important}.bad{color:var(--red)!important}
 nav{padding:11px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#0e151e}.seg{gap:2px;background:#0b1119;border:1px solid var(--line);border-radius:7px;padding:2px}.seg button{border:1px solid transparent;color:#93a6b9;background:transparent;min-height:28px;padding:0 10px}.seg button:hover{color:white;background:#1a2532}.seg .on{background:#253442;color:#ecf4ff;border-color:#334657}.sep{width:1px;height:26px;margin:0 4px;background:var(--line)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 286px;flex:1;min-height:0;gap:12px;padding:12px 14px}.visual,aside,section{display:flex;flex-direction:column;min-height:0}section,aside{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}.visual{gap:10px}section{flex:1}.tools{min-height:46px;padding:7px 11px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:6px}.tools button,.tools select,.mini{min-height:29px;font-size:12px;padding:0 9px}.tools .seg button{min-height:24px}.title{font-weight:600;letter-spacing:.1px;font-size:13px}.channel{color:var(--mint);font:600 12px var(--num);letter-spacing:.4px}.num{font-family:var(--num);font-variant-numeric:tabular-nums}.plot{position:relative;flex:1;min-height:0;background:#090f16;overflow:hidden}canvas{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:none}.line{padding:9px 14px;color:var(--sub);border-top:1px solid var(--line);font-size:12px;flex-wrap:wrap;gap:14px}.line b{font:13px var(--num);color:#e2ebf5}.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty>div{text-align:center;background:#101a25ed;padding:20px 30px;border:1px solid #273444;border-radius:12px;pointer-events:auto;max-width:90%;box-shadow:0 10px 40px #0003}.empty b{font-size:19px;letter-spacing:-.4px}.empty p{color:#aec0d2;line-height:1.55;margin:9px 0 15px}.empty .row{justify-content:center}
-aside{overflow:auto}aside>div{padding:14px;border-bottom:1px solid var(--line)}.cap{font-weight:600;color:#bdccdc;font-size:12px;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:12px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.metrics b{display:block;color:#e0eaf4;font:15px var(--num);margin-top:4px;white-space:nowrap;letter-spacing:-.55px}.metrics div:nth-child(-n+2) b{font-size:17px;color:var(--mint)}.pairs{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12px;color:var(--sub)}.pairs b{color:#e4edf5;font:12px var(--num);text-align:right}.recordDot{width:9px;height:9px;border-radius:100%;background:#ff6d82}footer{min-height:33px;padding:6px 16px;gap:18px;background:#101721;color:var(--sub);font-size:12px;border-top:1px solid var(--line);flex-wrap:wrap}footer b{font:12px var(--num);color:#cedbea}.muted{color:var(--sub)}[hidden]{display:none!important}.err{padding:6px 15px;background:#3c2920;color:#ffd2af;font-size:13px;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;flex:1;min-height:0;gap:12px;padding:12px 14px}.visual,aside,section{display:flex;flex-direction:column;min-height:0}section,aside{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}.visual{gap:10px}section{flex:1}.tools{min-height:46px;padding:7px 11px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:6px}.tools button,.tools select,.mini{min-height:29px;font-size:12px;padding:0 9px}.tools .seg button{min-height:24px}.title{font-weight:600;letter-spacing:.1px;font-size:13px}.channel{color:var(--mint);font:600 12px var(--num);letter-spacing:.4px}.num{font-family:var(--num);font-variant-numeric:tabular-nums}.plot{position:relative;flex:1;min-height:0;background:#090f16;overflow:hidden}canvas{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:none}.line{padding:9px 14px;color:var(--sub);border-top:1px solid var(--line);font-size:12px;flex-wrap:wrap;gap:14px}.line b{font:13px var(--num);color:#e2ebf5}.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty>div{text-align:center;background:#101a25ed;padding:20px 30px;border:1px solid #273444;border-radius:12px;pointer-events:auto;max-width:90%;box-shadow:0 10px 40px #0003}.empty b{font-size:19px;letter-spacing:-.4px}.empty p{color:#aec0d2;line-height:1.55;margin:9px 0 15px}.empty .row{justify-content:center}
+aside{overflow:auto}aside>div{padding:14px;border-bottom:1px solid var(--line)}.cap{font-weight:600;color:#bdccdc;font-size:12px;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:12px}.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 12px}.metrics b{display:block;color:#e0eaf4;font:15px var(--num);margin-top:4px;white-space:nowrap;letter-spacing:-.55px}.metrics div:nth-child(-n+2) b{font-size:17px;color:var(--mint)}.pairs{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12px;color:var(--sub)}.pairs b{color:#e4edf5;font:12px var(--num);text-align:right}.recordDot{width:9px;height:9px;border-radius:100%;background:#ff6d82}footer{min-height:33px;padding:6px 16px;gap:18px;background:#101721;color:var(--sub);font-size:12px;border-top:1px solid var(--line);flex-wrap:wrap}footer b{font:12px var(--num);color:#cedbea}.muted{color:var(--sub)}[hidden]{display:none!important}.err{padding:6px 15px;background:#3c2920;color:#ffd2af;font-size:13px;overflow-wrap:anywhere}
 dialog{background:#121c28;color:#dee8f3;border:1px solid #39485c;border-radius:12px;width:560px;max-height:85vh;padding:24px;line-height:1.5}dialog::backdrop{background:#02070fc9}dialog h2{margin:0}dialog p{color:#b4c6d9}dialog b{color:var(--mint)}#toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:#26384b;color:white;padding:11px 18px;border-radius:8px;max-width:78vw;box-shadow:0 6px 15px #0006;overflow-wrap:anywhere;z-index:3}
 #fftBox{flex:.75}.flexall{flex:1!important}#fileCtl{max-width:150px}#rate{max-width:124px}#infoBox{line-height:1.6;color:var(--sub);font-size:12px;overflow-wrap:anywhere}#ref.on{color:var(--orange);background:#383127;border-color:#755935}
-@media(max-width:1160px){main{grid-template-columns:minmax(0,1fr) 246px;gap:8px;padding:8px}button,select{padding:0 8px}nav{gap:5px;padding:8px}.metrics b,.metrics div:nth-child(-n+2) b{font-size:14px}.wide{display:none}header{gap:7px;padding:7px 11px}aside>div{padding:12px}.tools{gap:4px}.line{gap:8px}}
+@media(max-width:1160px){main{grid-template-columns:minmax(0,1fr) 268px;gap:8px;padding:8px}button,select{padding:0 8px}nav{gap:5px;padding:8px}.metrics b,.metrics div:nth-child(-n+2) b{font-size:14px}.wide{display:none}header{gap:7px;padding:7px 11px}aside>div{padding:12px}.tools{gap:4px}.line{gap:8px}}
 @media(max-height:790px){.metrics{gap:9px}aside>div{padding:10px}.cap{margin-bottom:7px}.tools{min-height:37px;padding:4px 9px}.line{padding:6px 12px}}
 #scales,#fragment{min-height:42px;padding-top:4px;padding-bottom:4px}#fragment{color:var(--mint)}#fragment button{min-height:26px;font-size:12px;padding:0 9px}
+#measures{flex:none;padding:11px 14px 12px}#measures .cap{margin-bottom:8px}.metrics small{white-space:nowrap}.metrics b{margin-top:2px}
+#panel{gap:0}#panel fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:12px 14px;min-width:0;transition:opacity .15s}#panel fieldset:disabled{opacity:.42}#panel .cap{letter-spacing:0;text-transform:none;font-size:13px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
+#panel .keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px}.keys button{min-height:42px;font-size:14px}#auto{background:var(--mint);color:#09201e;border-color:transparent;font-weight:700}#auto:hover:not(:disabled){background:#7cf0d5}#auto.busy{animation:pulse 1.1s infinite}#acq .dot{background:var(--orange)}#acq.go .dot{background:var(--mint)}@keyframes pulse{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){#auto.busy{animation:none}}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-top:6px;font-size:12.5px;color:var(--sub)}.ctl>span{white-space:nowrap}.ctl .seg{flex:1}.ctl .seg button{flex:1;padding:0 6px;font-size:12px}.ctl>span+.seg,.ctl>span+select,.step{flex:none!important;width:166px}.ctl .seg .on{background:#1b3d3b;color:var(--mint);border-color:#347e70}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;border:1px solid #314151;border-radius:7px;overflow:hidden;background:#0b1119}.step>*{min-height:30px;border:0;border-radius:0;padding:0;background:transparent}.step>button[data-d]{background:#192431;font-size:14px;color:#b9c9da}.step>button[data-d]:hover{background:#2a3f52;color:#fff}.step>button[data-d]:active{background:#1b3d3b;color:var(--mint)}.step .val,.step select,.step input{font:600 13px var(--num);color:#ecf4ff;text-align:center;text-align-last:center;width:100%;appearance:none;-webkit-appearance:none;outline-offset:-2px}.step input::-webkit-inner-spin-button{display:none}
+#panel .fold.go::before{content:none}#panel .fold.go::after{content:' ›';color:var(--sub)}#panel #ctlG .cap{margin:0}#panel .fold{all:unset;cursor:pointer;flex:1;font-weight:600}.fold small{font-weight:400;margin-left:4px}.fold::before,#more summary::before{content:'›';display:inline-block;width:14px;color:var(--sub);transition:transform .15s}.fold.open::before,#more[open] summary::before{transform:rotate(90deg) translateX(1px)}#more summary{justify-content:flex-start!important;list-style:none}#more summary::-webkit-details-marker{display:none}#ctlG .cap:has(+[hidden]){margin:0!important}.fold:focus-visible{outline:2px solid var(--mint)!important}
+.cap{letter-spacing:0!important;text-transform:none!important;font-size:13px!important}.switch input{position:absolute;opacity:0}.switch i{display:block;width:34px;height:20px;border-radius:10px;background:#2a3948;position:relative;cursor:pointer;transition:background .15s}.switch i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#b9c9da;transition:transform .15s}.switch input:checked+i{background:#2f8d7a}.switch input:checked+i::after{transform:translateX(14px);background:#fff}.switch input:focus-visible+i,button:focus-visible,select:focus-visible,.step input:focus-visible{outline:2px solid var(--mint)}
+.note{display:flex;align-items:center;gap:10px;padding:10px 14px!important;background:#2a2418;color:#ffd9a8;font-size:12.5px;line-height:1.4}.note span{flex:1}#more{padding:12px 14px;font-size:12px}#more summary{cursor:pointer;margin:0!important}#more[open] summary{margin-bottom:6px!important}#more fieldset{padding:0 0 12px;margin-bottom:12px}#more .pairs+.pairs{margin-top:8px}#more #infoBox{margin-top:10px}#more .pair button{flex:1}
+.tones{border-top:1px solid var(--line);padding:8px 14px}.tones .pairs{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px 10px}.tones b{text-align:left}#fit.on{color:var(--orange);background:#383127;border-color:#755935}
+@media(max-height:790px){#measures{padding:7px 12px}#measures .cap{margin-bottom:4px}.metrics{gap:4px 10px!important}#panel fieldset{padding:8px 12px}#panel .cap{margin-bottom:3px}.ctl{margin-top:4px}#panel .keys{padding:8px 12px}.keys button{min-height:36px}}
+#panel #more fieldset{padding:0 0 12px}.split #peaks,.split #metrics div:nth-child(n+7){display:none}.split .plot{min-height:90px}
+@media(max-width:1160px){.step,.ctl>span+.seg,.ctl>span+select{width:150px}.metrics{gap:8px}}
+.tabs{position:relative;display:flex;background:#0b1119;border:1px solid var(--line);border-radius:12px;padding:3px}.tabs button{position:relative;background:none;border:0;width:194px;padding:0 8px;min-height:34px;white-space:nowrap;color:#93a6b9;font-size:13.5px;z-index:1;transition:color .2s}.tabs button:hover{color:#fff;background:none}.tabs button.on{color:#fff}.tabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#pill{position:absolute;top:3px;bottom:3px;left:3px;width:194px;border-radius:9px;background:linear-gradient(180deg,#1f4a46,#173634);box-shadow:0 0 0 1px #3a8a7a,0 0 22px #55e3c338;transition:transform .32s cubic-bezier(.3,1.2,.4,1),width .25s,background .3s,box-shadow .3s}body.gen #pill{background:linear-gradient(180deg,#3f3466,#2a2447);box-shadow:0 0 0 1px #7e68c4,0 0 22px #a98bff40}.tabs em{font:11px var(--num);overflow:hidden;text-overflow:ellipsis;color:var(--violet);font-style:normal}.tabs em:empty{display:none}
+main{animation:enter .28s ease-out}@keyframes enter{from{opacity:0;transform:translateX(var(--from,18px))}}main[hidden]{display:none}@media(prefers-reduced-motion:reduce){main{animation:none}#pill{transition:none}}
+body.gen #modes,body.gen #rate,body.gen #span,body.gen #single,body.gen #hold,body.gen #rec{display:none}
+#pageGen{--mint2:var(--violet)}#stage{flex:1;min-height:180px}#stage .plot{background:radial-gradient(120% 90% at 50% 0,#17142a,#0a0d16 70%)}#gcan{cursor:default}.gline b{color:#e6dcff}.drawbar{position:absolute;right:12px;top:10px;display:flex;gap:6px}
+#gallery{flex:none;padding:10px}.cards{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}.cards button{flex-direction:column;gap:3px;padding:7px 2px 6px;min-height:0;background:#141d29;border-color:#243040;font-size:11.5px;font-weight:500;color:#a9b8c9;border-radius:8px;overflow:hidden}.cards svg{width:100%;max-width:74px;height:26px;fill:none;stroke:#8d9db0;stroke-width:1.7;stroke-linejoin:round}.cards button:hover:not(:disabled){background:#1c2838;border-color:#4b4570}.cards .on{background:#2a2447!important;border-color:#7e68c4!important;color:#efe8ff!important;box-shadow:0 0 16px #a98bff30}.cards .on svg{stroke:var(--violet);filter:drop-shadow(0 0 4px #a98bff90)}
+#gpanel{gap:0}#gpanel fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:13px 14px;min-width:0}#gpanel fieldset:disabled,.cards button:disabled{opacity:.42}#gpanel .cap,#sweepNote .cap{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}#gpanel .cap small{font:12px var(--num);font-weight:400}.keys.one{padding:12px 14px}#gPower{width:100%;min-height:46px;font-size:14px;border-radius:9px;transition:all .25s}#gPower.on{background:linear-gradient(180deg,#b79aff,#9a7cf0);color:#140d2b;border-color:transparent;box-shadow:0 0 26px #a98bff50}#gPower.on .dot{background:#2b1b57;box-shadow:0 0 0 3px #2b1b5733}
+.big{display:flex;align-items:baseline;gap:6px;background:#0b1119;border:1px solid #2b3848;border-radius:9px;padding:4px 12px}.big:focus-within{border-color:var(--violet)}.big input{all:unset;flex:1;min-width:0;font:600 28px var(--num);letter-spacing:-1px;color:#efe8ff;user-select:text;-webkit-user-select:text}.big span{color:var(--sub);font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:4px 0 0;background:none;cursor:pointer;--p:50%}input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#8d6ff0,#c3a2ff var(--p),#263241 var(--p))}input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#263241}input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:#a98bff}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:#efe8ff;border:3px solid #9a7cf0;box-shadow:0 0 10px #a98bff70}input[type=range]:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+.quick{display:flex;gap:6px;margin-top:7px}.quick button{flex:1;min-height:28px;padding:0 4px;font-size:12px;font-weight:500}.sl{display:grid;grid-template-columns:1fr auto;font-size:12.5px;color:var(--sub);margin-top:5px}.sl b{font:600 13px var(--num);color:#efe8ff}.sl input{grid-column:1/3;margin:0}
+.txt{width:166px;height:32px;background:#0b1119;border:1px solid #314151;border-radius:7px;color:#ecf4ff;font:600 13px var(--num);text-align:center;user-select:text;-webkit-user-select:text}.txt:focus{outline:1px solid var(--violet)}#gpanel .ctl .seg .on,#gmodes .on,#ukind .on{background:#2f2850;color:#e6dcff;border-color:#6a58a6}.gmain{background:linear-gradient(180deg,#b79aff,#9a7cf0)!important;color:#140d2b!important}.wideBtn{width:100%;margin-top:10px;min-height:38px}.gmain.busy{background:#fbb97b!important}
+.presets{padding:12px 14px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:28px;padding:0 10px;font-size:12px;font-weight:500;border-radius:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.chips .mine{border-color:#6a58a6;color:#e6dcff}.chips .mine i{font-style:normal;color:var(--sub);margin-left:2px}.chips .mine i:hover{color:var(--red)}
+#gProbe.on{background:#1b3d3b;color:var(--mint);border-color:#347e70}
+#uartBox{flex:.9;min-height:230px}.ulog{flex:1;min-height:0;overflow:auto;padding:10px 14px;font:13px/1.55 var(--num);user-select:text;-webkit-user-select:text;background:#0a0f17}.ulog div{white-space:pre-wrap;overflow-wrap:anywhere;color:#cdbdf5}.ulog .in{color:var(--mint)}.ulog .no{color:var(--orange)}.ulog time{color:#66788c;margin-right:8px}.ulog:empty::before{content:'Здесь появятся отправленные сообщения. Включите «Сверка щупом», и рядом будет видно, что принял щуп.';font:12.5px/1.5 -apple-system,'Segoe UI',Arial;color:var(--sub)}
+.compose{display:flex;gap:10px;padding:10px 12px 6px;border-top:1px solid var(--line)}.compose textarea{flex:1;resize:none;background:#0b1119;border:1px solid #2b3848;border-radius:9px;color:#efe8ff;font:14px/1.45 var(--num);padding:9px 12px;user-select:text;-webkit-user-select:text}.compose textarea:focus{outline:none;border-color:var(--violet)}.compose button{min-width:128px;min-height:54px;border-radius:9px;font-size:14px}.uopts{padding:2px 12px 10px}.uopts select{min-height:30px;font-size:12px}
+#sweepNote{flex:none;padding:12px 14px}#sweepNote p{margin:0;line-height:1.5}
+@media(max-width:1160px){.tabs button,#pill{width:176px}.tabs button{font-size:12.5px;gap:6px}.cards{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.txt{width:150px}}
+@media(max-height:790px){#gpanel fieldset{padding:9px 12px}#gpanel .cap{margin-bottom:5px}.cards button{padding:4px 2px}.cards svg{height:20px}.big input{font-size:24px}.keys.one{padding:9px 12px}#gPower{min-height:40px}.presets{padding:9px 12px}#gpanel .ctl{margin-top:3px;min-height:30px}}
 </style></head>
 <body>
-<header><svg class="logo" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#163a37"/><path d="M4 19H10L14 7 21 29 26 19H32" stroke="#55e3c3" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><h1>DSO-510 <span>Studio</span></h1><span class="badge wide">OPEN FIRMWARE</span><div class="grow"></div>
+<header><svg class="logo" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#163a37"/><path d="M4 19H10L14 7 21 29 26 19H32" stroke="#55e3c3" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><h1>DSO-510 <span>Studio</span></h1><div class="grow"></div><div class="tabs" id="tabs"><i id="pill"></i><button data-value="scope" title="Осциллограф (1)"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>Осциллограф</button><button data-value="gen" title="Генератор (2)"><svg viewBox="0 0 24 24"><path d="M2 12c2.5-9 5-9 7.500 0s5 9 7.500 0 3-7 5-7"/></svg>Генератор<em id="tabLive"></em></button></div><div class="grow"></div>
 <div class="status" id="status"><i class="dot"></i><span id="state">Готов к запуску</span></div><div class="sep"></div>
 <button id="open" class="flat" data-i="open">Открыть CSV</button><input id="file" type="file" accept=".csv,.txt" hidden>
 <button id="help" class="flat" title="Справка" data-i="help">Справка</button><button id="exit" class="flat" title="Завершить программу" data-i="exit"></button></header>
@@ -26,41 +55,95 @@ dialog{background:#121c28;color:#dee8f3;border:1px solid #39485c;border-radius:1
 <div class="grow"></div><button id="rec" disabled title="Потоковая запись CSV на диск"><i class="recordDot"></i><span id="recText">Запись</span></button><button id="folder" data-i="folder" title="Открыть папку записей"></button>
 </nav>
 <div class="err" hidden id="err"></div>
-<main><div class="visual">
+<main id="pageScope"><div class="visual">
 <div class="row"><div class="seg" id="views"><button class="on" data-value="time" data-i="wave">Сигнал</button><button data-value="split">Сигнал + FFT</button><button data-value="fft" data-i="fft">Спектр</button></div><div class="grow"></div>
 <button class="mini" id="uart" title="Декодирование видимой области">UART</button><button class="mini" id="ref" title="Зафиксировать текущий сигнал для сравнения">Эталон</button><button class="mini" id="png" data-i="camera" title="Изображение графика">PNG</button><button class="mini" id="csv" data-i="save" title="Точки в выбранный файл">CSV</button><button class="mini" id="save" data-i="folder" title="CSV и PNG сразу в папку DSO510 Studio"><span id="saveText">Сохранить</span></button></div>
 <section id="timeBox">
 <div class="tools"><span class="channel" id="ch">CH 1</span><span id="traceName" class="sub num">—</span><div class="grow"></div>
 <select id="smooth" title="Скользящее среднее только для осциллограммы"><option value="1">Без фильтра</option><option value="3">Среднее ×3</option><option value="9">Среднее ×9</option><option value="33">Среднее ×33</option></select>
+<div class="seg" id="tool"><button class="on" data-value="select" title="Тянуть по графику: выделить фрагмент (V)">Выделение</button><button data-value="move" title="Тянуть график: сдвинуть сигнал (M)">Сдвиг</button></div>
 <button id="cursor" title="Щёлкните на графике и перетащите курсоры">Курсоры</button>
 <button id="zout" title="Уменьшить время">−</button><button id="zin" title="Увеличить по времени">+</button><button id="fit" title="Сбросить масштаб">Вписать</button></div>
 <div class="plot"><canvas id="scope"></canvas></div>
-<div class="line" id="scales"><span>Время <b id="divt">—</b></span><span>Напряжение <b id="divv">—</b></span><span id="point" class="num"></span><div class="grow"></div><span class="wide">Потяните · фрагмент &nbsp; Щипок · масштаб &nbsp; Два пальца вбок · сдвиг</span></div>
+<div class="line" id="scales"><span>Время <b id="divt">—</b></span><span>Напряжение <b id="divv">—</b></span><span id="point" class="num"></span><div class="grow"></div><span class="wide" id="tip"></span></div>
 <div class="line" id="fragment" hidden><span>Фрагмент <b id="fragText"></b></span><div class="grow"></div><button id="fragZoom" title="Растянуть фрагмент на весь график (Z)">Увеличить</button><button id="fragCopy" title="Скопировать измерения текстом">Копировать</button><button id="fragOff" title="Снять выделение (Esc)">Снять</button></div>
 <div class="line" id="deltas" hidden></div></section>
 <section id="fftBox" hidden><div class="tools"><span class="channel" style="color:var(--violet)">FFT</span><span id="peak" class="sub num"></span><div class="grow"></div>
 <select id="win" title="Окно FFT"><option>Hann</option><option>Blackman</option><option>Hamming</option><option>Rect</option></select><select id="nfft" title="Максимальный размер FFT"></select><button id="maxhold" title="Удержание максимумов">Max Hold</button><button id="spectrumSave" title="Выгрузить спектр в CSV">CSV FFT</button><button id="ffit">Вписать</button></div>
-<div class="plot"><canvas id="spec"></canvas></div><div class="line"><span id="resolution">—</span><div class="grow"></div><span class="num" id="fpoint"></span></div></section></div>
-<aside><div><div class="cap" id="metricsCap">Измерения</div><div class="metrics" id="metrics"></div></div>
-<div><div class="cap">Захват</div><div class="pairs" id="params"></div></div>
-<div id="peaks" hidden><div class="cap">Пики спектра</div><div class="pairs" id="tones"></div></div>
-<div><div class="cap">Источник</div><div class="pairs" id="source"></div></div>
-<div id="infoBox">На приборе выберите Open Firmware. Расширение USB, SDR++ и Python не требуются.</div></aside>
+<div class="plot"><canvas id="spec"></canvas></div><div class="line"><span id="resolution">—</span><div class="grow"></div><span class="num" id="fpoint"></span></div><div class="tones" id="peaks" hidden><div class="pairs" id="tones"></div></div></section>
+<section id="measures"><div class="cap" id="metricsCap">Измерения</div><div class="metrics" id="metrics"></div></section></div>
+<aside id="panel">
+<div class="keys"><button id="auto" title="Подобрать масштаб, развёртку и запуск (A)">AUTO</button><button id="acq" title="Захват на приборе: остановить или продолжить (R)">Захват</button></div>
+<div class="note" id="note" hidden><span id="noteText"></span><button id="noteBtn" class="mini">Закрыть</button></div>
+<fieldset id="ctlV"><div class="cap">Вертикаль</div>
+<div class="ctl"><span>Вольт / дел</span><div class="step" data-k="vdiv"><button data-d="-1" title="Меньше">−</button><select id="v_vdiv"></select><button data-d="1" title="Больше">+</button></div></div>
+<div class="ctl"><span>Смещение</span><div class="step" data-k="off"><button data-d="-1" title="Ниже">▼</button><button class="val" id="v_off" title="Вернуть ноль в центр">—</button><button data-d="1" title="Выше">▲</button></div></div>
+<div class="ctl pair"><div class="seg" data-k="dc"><button data-value="1" title="Весь сигнал">DC</button><button data-value="0" title="Без постоянной составляющей">AC</button></div><div class="seg" data-k="x10"><button data-value="0" title="Щуп ×1">×1</button><button data-value="1" title="Щуп ×10">×10</button></div></div></fieldset>
+<fieldset id="ctlH"><div class="cap">Время</div>
+<div class="ctl"><span>Время / дел</span><div class="step" data-k="tdiv"><button data-d="-1" title="Меньше">−</button><select id="v_tdiv"></select><button data-d="1" title="Больше">+</button></div></div>
+<div class="ctl"><span>Сдвиг</span><div class="step" data-k="pos"><button data-d="-1" title="Левее">◀</button><button class="val" id="v_pos" title="Вернуть запуск в центр">—</button><button data-d="1" title="Правее">▶</button></div></div>
+</fieldset>
+<fieldset id="ctlT"><div class="cap">Запуск</div>
+<div class="ctl"><div class="seg" data-k="mode"><button data-value="0" title="Показывать всегда">Авто</button><button data-value="1" title="Показывать только по запуску">Ждущий</button><button data-value="2" title="Поймать один запуск и остановиться">Один</button></div></div>
+<div class="ctl"><span>Уровень</span><div class="step" data-k="lvl"><button data-d="-1" title="Ниже">▼</button><button class="val" id="v_lvl" title="Поставить в середину сигнала">—</button><button data-d="1" title="Выше">▲</button></div></div>
+<div class="ctl"><span>Фронт</span><div class="seg" data-k="edge"><button data-value="0" title="По нарастанию">↗ Рост</button><button data-value="1" title="По спаду">↘ Спад</button></div></div></fieldset>
+<fieldset id="ctlG"><div class="cap"><button class="fold go" id="genFold" title="Открыть генератор">Генератор <small id="genSum"></small></button><label class="switch" title="Выход генератора"><input type="checkbox" id="v_gen"><i></i></label></div></fieldset>
+<details id="more"><summary class="cap">Прибор</summary>
+<fieldset id="ctlD"><div class="ctl"><span>Автовыключение</span><select id="v_aoff"><option value="0">Никогда</option><option value="1">5 мин</option><option value="2">10 мин</option><option value="3">30 мин</option></select></div>
+<div class="ctl pair"><button class="mini" id="devSave" title="CSV последнего захвата в память прибора">Снимок в прибор</button><button class="mini" id="devZero" title="Подстроить ноль всех диапазонов">Автоноль…</button></div></fieldset>
+<div class="pairs" id="params"></div><div class="pairs" id="source"></div><div id="infoBox"></div></details></aside>
 </main>
+<main id="pageGen" hidden><div class="visual">
+<div class="row"><div class="seg" id="gmodes"><button data-value="wave">Сигнал</button><button data-value="uart">UART TX</button><button data-value="sweep">Свип</button><button data-value="bode">АЧХ</button></div><span class="sub" id="gtip"></span><div class="grow"></div><button class="mini" id="gProbe" title="Подстроить осциллограф под генератор и наложить сигнал со щупа">Сверка щупом</button><button class="mini" id="gScope" title="Подстроить масштаб и открыть осциллограф">На осциллограф</button></div>
+<section id="stage"><div class="plot"><canvas id="gcan"></canvas><div class="drawbar" id="drawbar" hidden><button class="mini" id="dSmooth">Сгладить</button><button class="mini" id="dClear">Очистить</button><button class="mini" id="dGrab" title="Взять видимый участок или фрагмент с осциллографа">С осциллографа</button></div></div>
+<div class="line gline"><span>На выходе <b id="gOut">—</b></span><span id="gInBox" hidden>На щупе <b id="gIn">—</b></span><div class="grow"></div><span id="gState"></span></div></section>
+<section id="gallery"><div class="cards" id="cards"></div></section>
+<section id="uartBox" hidden><div class="ulog" id="ulog"></div>
+<div class="compose"><textarea id="utext" rows="2" maxlength="6000" spellcheck="false" placeholder="Текст для отправки. Enter — отправить, Shift + Enter — новая строка">Hello from DSO-510</textarea><button class="main gmain" id="usend">Отправить</button></div>
+<div class="row uopts"><div class="seg" id="ukind"><button class="on" data-value="text">Текст</button><button data-value="hex">HEX</button></div><select id="ueol" title="Конец строки"><option value="">Без конца строки</option><option value="0a">+ LF</option><option value="0d">+ CR</option><option value="0d0a" selected>+ CR LF</option></select><span class="sub num" id="ucount"></span><div class="grow"></div><button class="mini" id="uclear">Очистить журнал</button></div></section>
+<section id="sweepNote" hidden><div class="cap" id="sweepCap"></div><p class="sub" id="sweepText"></p></section></div>
+<aside id="gpanel"><div class="keys one"><button id="gPower"><i class="dot"></i><span>Выход выключен</span></button></div>
+<div class="note" id="gnote" hidden></div>
+<fieldset id="gfFreq"><div class="cap">Частота</div><div class="big"><input id="gFreq" title="Например 440, 1.5k, 20k" spellcheck="false"><span>Гц</span></div><input type="range" id="gFreqR" min="0" max="1000"><div class="quick"><button data-m="0.1">÷10</button><button data-m="0.5">÷2</button><button data-m="2">×2</button><button data-m="10">×10</button></div></fieldset>
+<fieldset id="gfLevel"><div class="cap">Напряжение<small id="gRange"></small></div>
+<label class="sl" id="rowAmp"><span>Размах</span><b id="gAmpT"></b><input type="range" id="gAmp" min="1" max="30"></label>
+<label class="sl" id="rowOff"><span>Середина</span><b id="gOffT"></b><input type="range" id="gOff" min="0" max="31"></label>
+<label class="sl" id="rowDc"><span>Уровень</span><b id="gDcT"></b><input type="range" id="gDc" min="0" max="31"></label>
+<div class="quick"><button data-lv="30,15">0–3 В</button><button data-lv="25,13">2,5 В</button><button data-lv="18,9">1,8 В</button><button data-lv="10,5">1 В</button></div></fieldset>
+<fieldset id="gfShape"><label class="sl"><span id="gShapeN"></span><b id="gShapeT"></b><input type="range" id="gShape"></label></fieldset>
+<fieldset id="gfUart" hidden><div class="cap">Линия<small id="uTime"></small></div>
+<div class="ctl"><span>Скорость, бод</span><select id="ubaud"></select></div>
+<div class="ctl"><span>Чётность</span><div class="seg" data-u="upar"><button data-value="0">Нет</button><button data-value="1">Even</button><button data-value="2">Odd</button></div></div>
+<div class="ctl"><span>Биты данных</span><div class="seg" data-u="ubits"><button data-value="8">8</button><button data-value="7">7</button></div></div>
+<div class="ctl"><span>Стоп-биты</span><div class="seg" data-u="ustop"><button data-value="1">1</button><button data-value="2">2</button></div></div>
+<div class="ctl"><span>Полярность</span><div class="seg" data-u="uinv"><button data-value="0">Обычная</button><button data-value="1">Инверс.</button></div></div>
+<div class="ctl"><span>Повтор</span><select id="urep"><option value="0">Один раз</option><option value="10">Каждые 10 мс</option><option value="100">Каждые 100 мс</option><option value="500">Каждые 0,5 с</option><option value="1000">Каждую 1 с</option><option value="5000">Каждые 5 с</option></select></div></fieldset>
+<fieldset id="gfSweep" hidden><div class="cap" id="swTitle">Диапазон</div>
+<div class="ctl"><span>От, Гц</span><input class="txt" id="swA" value="20"></div><div class="ctl"><span>До, Гц</span><input class="txt" id="swB" value="20k"></div>
+<div class="ctl swOnly"><span>За, секунд</span><input class="txt" id="swT" value="10"></div>
+<div class="ctl swOnly"><span>Шкала</span><div class="seg" id="swLog"><button class="on" data-value="1">Лог.</button><button data-value="0">Линейная</button></div></div>
+<div class="ctl swOnly"><span>Повтор</span><div class="seg" id="swLoop"><button data-value="0">Нет</button><button class="on" data-value="1">По кругу</button><button data-value="2">⇄</button></div></div>
+<div class="ctl boOnly"><span>Точек на декаду</span><div class="seg" id="boN"><button data-value="5">5</button><button class="on" data-value="10">10</button><button data-value="20">20</button></div></div>
+<button class="main gmain wideBtn" id="swGo">Запустить</button>
+<div class="ctl pair boOnly"><button class="mini" id="boRef" title="Вычитать эту кривую из следующих">Как эталон</button><button class="mini" id="boCsv">CSV</button></div></fieldset>
+<div class="presets"><div class="cap">Пресеты<button class="mini" id="gSave" title="Запомнить форму и настройки">+ Сохранить</button></div><div class="chips" id="chips"></div></div></aside></main>
 <footer><span id="modeText">Ожидание</span><span>Кадры <b id="counts">0</b></span><span>Отсчёты <b id="samples">0</b></span><span>Пропуски <b id="gaps">0</b></span><span>Ошибки пакетов <b id="bad">0</b></span><div class="grow"></div><span id="speed"></span><span class="badge">v1.0</span></footer>
 <div id="empty" class="empty" hidden><div><b>Подключите DSO-510 по USB</b><p>Выберите Open Firmware на приборе<br>и нажмите «Старт» для поиска порта.</p><div class="row"><button id="demo" data-i="wave">Проверить в демо</button><button id="quick" class="main">Старт</button></div></div></div>
 <div id="toast" hidden></div>
 <dialog id="serial" style="width:710px"><div class="row"><h2>UART · 8N1</h2><div class="grow"></div><button id="uartClose">Закрыть</button></div><p>Снимок видимой области. Один вход, 8 бит данных, без чётности, 1 стоп-бит. Для надёжного результата желательно 8 и более отсчётов на бит. На произвольном сигнале возможны ложные байты.</p>
-<div class="row" style="flex-wrap:wrap"><select id="baud" title="Бод"><option>300</option><option>600</option><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>74880</option><option>115200</option><option>230400</option><option>460800</option><option>921600</option><option>1000000</option><option>2000000</option></select> бод <input type="number" step="any" id="threshold" style="width:114px;height:34px;background:#0e151d;border:1px solid #374857;border-radius:6px;padding:5px" placeholder="Автопорог, В"><label><input type="checkbox" id="invert"> Инверсия</label><button id="decode" class="main">Декодировать</button><button id="uartSave">CSV</button></div><p id="uartInfo"></p><pre id="bytes" style="max-height:42vh;overflow:auto;user-select:text;font:14px var(--num);color:var(--mint);padding:10px;background:#0a1018"></pre><small>Показаны первые 4096 байт. Экспорт до 50 000 байт.</small></dialog><dialog id="manual"><div class="row"><h2>DSO-510 Studio</h2><div class="grow"></div><button id="closeHelp">Закрыть</button></div>
+<div class="row" style="flex-wrap:wrap"><select id="baud" title="Бод"><option>300</option><option>600</option><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>74880</option><option>115200</option><option>230400</option><option>460800</option><option>921600</option><option>1000000</option><option>2000000</option></select> бод <input type="number" step="any" id="threshold" style="width:114px;height:34px;background:#0e151d;border:1px solid #374857;border-radius:6px;padding:5px" placeholder="Автопорог, В"><label><input type="checkbox" id="invert"> Инверсия</label><button id="decode" class="main">Декодировать</button><button id="uartSave">CSV</button></div><p id="uartInfo"></p><pre id="bytes" style="max-height:42vh;overflow:auto;user-select:text;font:14px var(--num);color:var(--mint);padding:10px;background:#0a1018"></pre><small>Показаны первые 4096 байт. Экспорт до 50 000 байт.</small></dialog><dialog id="zero"><h2>Автоноль</h2><p>Прибор заново подстроит нулевую линию на всех диапазонах Open Firmware. Это занимает до минуты.</p><p><b>Сначала замкните кончик щупа на его землю.</b> С сигналом на входе ноль получится неверным. Заводская калибровка не меняется.</p><div class="row"><div class="grow"></div><button id="zeroNo">Отмена</button><button id="zeroYes" class="main">Щуп замкнут, начать</button></div></dialog><dialog id="manual"><div class="row"><h2>DSO-510 Studio</h2><div class="grow"></div><button id="closeHelp">Закрыть</button></div>
 <p><b>Подключение.</b> Включите Open Firmware через MODE + POWER. Закройте другие программы, работающие с прибором. Подключите USB-кабель с данными, оставьте автопоиск и нажмите «Старт». Если нужно, выберите порт прибора вручную. Режим «Демо» строит синтетический сигнал без прибора.</p>
-<p><b>Кадры</b> передают отдельные захваты. Время 0 соответствует индексу триггера. Уровень запуска, развёртку, вход, щуп и генератор меняйте на приборе. «1 кадр» останавливает передачу после первого полученного кадра.</p>
+<p><b>Кадры</b> передают отдельные захваты. Время 0 соответствует индексу триггера. «1 кадр» останавливает передачу после первого полученного кадра.</p>
 <p><b>Логгер</b> передаёт поток с выбранной частотой. В окне до 5 млн точек. Пропуски разрывают линию. При больших окнах выбираются минимум и максимум каждого блока точек для вывода. «Пауза» замораживает экран, приём и запись продолжаются. «Стоп» завершает запись и освобождает порт.</p>
-<p><b>Масштаб.</b> Сведите или разведите пальцы на трекпаде, либо крутите колесо: меняется масштаб по времени, сигнал можно и уменьшить. С Shift или над шкалой напряжения меняется вертикаль. Два пальца вбок или Alt + перетаскивание сдвигают график, двойной щелчок сбрасывает масштаб.</p>
+<p><b>Управление прибором.</b> Панель справа повторяет настройки осциллографа, изменения видны и на приборе, и здесь. Масштаб графика равен экрану прибора: 10 делений по времени и 8 по напряжению. На графике можно тянуть флажок T (точка запуска), метку слева (ноль) и метку справа (уровень запуска). В режиме «Сдвиг» тяните сам график. Щелчок по значению возвращает его к исходному, для уровня ставит середину сигнала. В логгере доступны только вертикаль и генератор. Нужна Open Firmware с командами управления, старая версия только передаёт сигнал.</p>
+<p><b>Генератор.</b> Второй раздел управляет выходом генератора: все формы заводской прошивки, шум, ЭКГ, серво, рисунок от руки и копия сигнала с осциллографа. Верх и низ сигнала можно тянуть прямо на графике. Выход 0–3,1 В, до 50 кГц. «Сверка щупом» подстраивает осциллограф и накладывает принятый сигнал. «UART TX» отправляет текст или байты со скоростью до 921600 бод. «Свип» плавно меняет частоту, «АЧХ» снимает частотную характеристику схемы между выходом и щупом. Для форм не из прибора и UART нужна новая Open Firmware.</p>
+<p><b>Масштаб.</b> Сведите или разведите пальцы на трекпаде, либо крутите колесо: меняется масштаб по времени, сигнал можно и уменьшить. Он меняет только вид на экране компьютера, «Как на приборе» возвращает исходный. С Shift или над шкалой напряжения меняется вертикаль. Два пальца вбок или Alt + перетаскивание сдвигают график, двойной щелчок сбрасывает масштаб.</p>
 <p><b>Фрагмент.</b> Потяните по графику, чтобы выделить участок. Измерения, спектр, UART, CSV и PNG считаются по нему. Края можно подвинуть, щелчок в стороне или Esc снимает выделение. В логгере выделение ставит экран на паузу. «Копировать» кладёт измерения в буфер обмена.</p>
 <p><b>Анализ.</b> Курсоры A и B двигаются мышью. «Эталон» сохраняет копию текущей кривой до повторного нажатия. Сглаживание влияет только на отображение.</p>
 <p><b>Измерения.</b> Частота и заполнение оцениваются по пересечениям среднего между минимумом и максимумом с гистерезисом. Расчёт ведётся на последнем непрерывном участке видимого интервала. Спектр показывает пиковую амплитуду в дБ относительно 1 В после вычитания среднего. Для FFT используются последние 2ⁿ точек участка. Двойной щелчок возвращает весь спектр.</p>
 <p><b>Файлы.</b> «Сохранить» сразу кладёт CSV и PNG в папку DSO510 Studio. Отдельные кнопки CSV и PNG сохраняют фрагмент или видимую область в загрузки браузера, на Mac — в выбранный файл. «Запись» пишет входящие отсчёты в папку DSO510 Studio в домашней папке. Файлы делятся примерно по 96 МиБ. При потере связи запись останавливается. Можно открыть CSV прибора или программы, до 128 МиБ. Показываются последние 5 млн точек. При нескольких кадрах откроется последний. Кнопка UART разбирает снимок видимой кривой как 8N1. CSV FFT выгружает текущий спектр без Max Hold.</p>
-<p><b>Клавиши.</b> Пробел — старт/стоп, H — пауза, F — вид, C — курсоры, 0 — сброс, S — экспорт CSV, Z — увеличить фрагмент, Esc — снять выделение, Cmd или Ctrl + S — сохранить CSV и PNG. Для завершения используйте кнопку питания справа вверху.</p>
+<p><b>Клавиши прибора.</b> A — AUTO, R — захват, ↑ ↓ — вольт на деление, ← → — время на деление, Shift + стрелки — сдвиг сигнала.</p>
+<p><b>Клавиши.</b> 1 и 2 — разделы, G — выход генератора, пробел — старт/стоп, V — выделение, M — сдвиг, H — пауза, F — вид, C — курсоры, 0 — сброс, S — экспорт CSV, Z — увеличить фрагмент, Esc — снять выделение, Cmd или Ctrl + S — сохранить CSV и PNG. Для завершения используйте кнопку питания справа вверху.</p>
 <details><summary>Лицензия Go</summary><pre style="white-space:pre-wrap;font-size:12px">Copyright 2009 The Go Authors.
 
 Redistribution and use in source and binary forms, with or without
@@ -95,19 +178,20 @@ const paths={run:'M6 4l13 8-13 8Z',pause:'M8 5v14M16 5v14',stop:'M5 5h14v14H5Z',
 function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 document.querySelectorAll('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.i)));
 let uartData=null,uartRows=[];
-function uart(d,baud,invert,threshold){
+function uart(d,baud,invert,threshold,bits=8,parity=0){
  let {m,first,v}=d;let spb=m.Rate/baud;if(spb<4)throw Error('Для этой скорости нужно хотя бы 4 отсчёта на бит. Увеличьте дискретизацию или снизьте скорость.');
  let lo=Infinity,hi=-Infinity;for(let x of v){if(x<lo)lo=x;if(x>hi)hi=x}
  let level=threshold===''?(lo+hi)/2:Number(threshold);if(!isFinite(level)||level<=lo||level>=hi)throw Error('Порог должен быть между минимумом и максимумом сигнала.');
  let out=[],err=0;let bit=i=>Number.isFinite(v[i])?((v[i]>level?1:0)^(invert?1:0)):-1;
- for(let i=1;i+9.5*spb+1<v.length&&out.length<50000;i++){
+ for(let i=1;i+(bits+1.5+!!parity)*spb+1<v.length&&out.length<50000;i++){
   if(bit(i-1)!==1||bit(i)!==0)continue;
   const sample=k=>bit(Math.round(i-.5+(k+.5)*spb));
   if(sample(0)!==0)continue;
-  let byte=0,ok=sample(9)===1;
-  for(let j=0;j<8;j++){let x=sample(j+1);if(x<0)ok=false;byte|=x<<j}
+  let byte=0,ones=0,ok=sample(bits+1+!!parity)===1;
+  for(let j=0;j<bits;j++){let x=sample(j+1);if(x<0)ok=false;byte|=x<<j;ones+=x}
+  if(parity&&(ones+sample(bits+1))%2!==parity-1)ok=false;
   if(!ok){err++;continue}
-  out.push([(i+first)/m.Rate,byte]);i+=Math.floor(9.5*spb)-1
+  out.push([(i+first)/m.Rate,byte]);i+=Math.floor((bits+1.5+!!parity)*spb)-1
  }
  return {out,err,level}
 }
@@ -197,18 +281,25 @@ function steady(d){
  let gap=n>>6;if(a<pre||a>pre+n/4)pre=Math.max(0,a-gap);if(b<post||b>post+n/4)post=Math.max(0,b-gap);
  if(pre+post>=n/2){d.base=i-pre;d.len=pre+post;d.pre=pre}return d
 }
+// Настройки прибора: S.Ctl сообщил прибор, pend только что изменены здесь и ещё не подтверждены.
+const VDIV=[10,20,50,100,200,500,1000,2000,5000,10000],TDIV=[50,100,200,500,1000,2000,5000,1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7,2e7,5e7];
+let C=null,pend={},outbox={},flushing=0,tool='select';
+// Увеличенный здесь вид двигается только на экране компьютера, вид «как на приборе» двигает сам прибор.
+const home=()=>x0===0&&x1===1&&yzoom===1&&dy===0;
+const vpc=()=>VDIV[C.vdiv]*.00004*(C.x10?10:1),live=()=>!!(S.Running&&S.Connected&&S.Ctl)&&!isFile,scr=d=>!!(C&&d?.frame&&!isFile);
+function onScreen(d){let len=TDIV[C.tdiv]*1e-8*d.m.Rate;d.scr=true;d.len=len;d.base=-d.first-C.pos/300*len;d.pre=C.pos/300*len}
 // При смене границ окна увеличенный участок остаётся на том же времени.
 let shown=null;
 function keepZoom(d){
- let s=shown;shown=d;if(!s?.len||!d?.len||s.m.Rate!==d.m.Rate||s.len===d.len&&s.pre===d.pre||x0<=0&&x1>=1)return;
+ let s=shown;shown=d;if(!s?.len||!d?.len||d.scr||s.m.Rate!==d.m.Rate||s.len===d.len&&s.pre===d.pre||x0<=0&&x1>=1)return;
  let w=Math.min(1,(x1-x0)*s.len/d.len);x0=clamp((x0*s.len-s.pre+d.pre)/d.len,0,1-w);x1=x0+w
 }
-function visible(d){let n=d.len||d.v.length,b=d.base||0;return [b+clamp(Math.floor(x0*n),0,n-1),b+Math.min(n,Math.ceil(x1*n))]}
+function visible(d){if(scr(d)){onScreen(d);let n=d.v.length,l=clamp(Math.floor(d.base+x0*d.len),0,n-1);return [l,clamp(Math.ceil(d.base+x1*d.len)+1,l+1,n)]}let n=d.len||d.v.length,b=d.base||0;return [b+clamp(Math.floor(x0*n),0,n-1),b+Math.min(n,Math.ceil(x1*n))]}
 // Выделение хранится во времени, поэтому переживает смену кадров и масштаба.
 let sel=null,clean=false;
 function region(d){
  if(!sel)return visible(d);
- let n=d.len||d.v.length,b=d.base||0,at=(t,k)=>clamp(Math.round(t*d.m.Rate)-d.first+k,b,b+n);return [at(sel[0],0),at(sel[1],1)]
+ if(scr(d))onScreen(d);let n=d.scr?d.v.length:d.len||d.v.length,b=d.scr?0:d.base||0,at=(t,k)=>clamp(Math.round(t*d.m.Rate)-d.first+k,b,b+n);return [at(sel[0],0),at(sel[1],1)]
 }
 function select(s){sel=s;calmed=[];calmFor=null;dirty=true}
 function ingest(b){
@@ -222,9 +313,9 @@ function ingest(b){
  for(let i=0;i<n;i++){let j=str.charCodeAt(i);codes[write]=j;ring[write]=(j-m.Zero)*scale;if(++write===LIMIT)write=0}
  next=b.First+n;filled=Math.min(LIMIT,filled+gap+n);lastM=m
 }
-function recent(){
+function recent(sec=+$('span').value){
  if(!lastM||!filled)return null;
- let n=Math.min(filled,Math.round(+$('span').value*lastM.Rate)),i=(write-n+LIMIT)%LIMIT;
+ let n=Math.min(filled,Math.round(sec*lastM.Rate)),i=(write-n+LIMIT)%LIMIT;
  function slice(a){if(i+n<=LIMIT)return a.slice(i,i+n);let r=new a.constructor(n);r.set(a.subarray(i));r.set(a.subarray(0,n-(LIMIT-i)),LIMIT-i);return r}
  return {m:lastM,v:slice(ring),raw:slice(codes),first:next-n,frame:false}
 }
@@ -239,15 +330,16 @@ function area(c){
 }
 function grid(r,low,high,t0,t1,spectrum){
  let {g,L,T:top,W,H}=r;
- let rows=spectrum?Math.max(2,Math.min(8,Math.floor(H/36))):8;
- let cols=W<660?5:10;
  g.font='11px Consolas, monospace';g.textAlign='right';g.textBaseline='middle';
- for(let i=0;i<=rows;i++){
- let y=top+H*i/rows;g.fillStyle='#243341';g.fillRect(L,Math.round(y),W,1);g.fillStyle='#94a6ba';
- if(!(!spectrum&&H<190&&i%2))g.fillText(spectrum?num(high-(high-low)*i/rows,3)+' dB':eng(high-(high-low)*i/rows,'В',3),L-10,y)
+ let dv=spectrum?(high-low)/Math.max(2,Math.min(8,Math.floor(H/36))):nice((high-low)/8),dt=spectrum?(t1-t0)/10:nice((t1-t0)/10),thin=!spectrum&&H<190?2:1,wide=W<660?2:1;
+ const marks=(a,b,d)=>{let v=[];for(let i=Math.ceil(a/d-1e-6);i<=b/d+1e-6;i++)v.push(i);return v};
+ for(let i of spectrum?Array.from({length:Math.round((high-low)/dv)+1},(_,i)=>i):marks(low,high,dv)){
+ let v=spectrum?high-dv*i:i*dv,y=top+H*(high-v)/(high-low);g.fillStyle='#243341';g.fillRect(L,Math.round(y),W,1);g.fillStyle='#94a6ba';
+ if(i%thin===0&&!(i===0&&!spectrum&&!clean&&scr(data)))g.fillText(spectrum?num(v,3)+' dB':eng(v,'В',4),L-10,y)
  }
- g.textAlign='center';for(let i=0;i<=10;i++){let x=L+W*i/10;g.fillStyle='#21313f';g.fillRect(Math.round(x),top,1,H);
- if(i%(10/cols)===0){g.fillStyle='#93a6b9';let v=t0+(t1-t0)*i/10;g.fillText(spectrum?eng(v,'Гц',4):eng(Math.abs(v)<(t1-t0)*1e-10?0:v,'с',4),x,top+H+18)}}
+ g.textAlign='center';for(let i of spectrum?[0,1,2,3,4,5,6,7,8,9,10]:marks(t0,t1,dt)){let v=spectrum?t0+dt*i:i*dt,x=L+W*(v-t0)/(t1-t0);g.fillStyle='#21313f';g.fillRect(Math.round(x),top,1,H);
+ if(i%wide===0){g.fillStyle='#93a6b9';g.fillText(eng(v,spectrum?'Гц':'с',4),x,top+H+18)}}
+ r.dv=dv;r.dt=dt;
  r.x=t=>L+W*(t-t0)/(t1-t0);r.y=v=>top+H*(high-v)/(high-low);Object.assign(r,{low,high,t0,t1});
  g.save();g.beginPath();g.rect(L,top,W,H);g.clip();
  if(!spectrum){g.fillStyle='#4a6074';g.fillRect(L,Math.round(r.y(0)),W,1);g.fillRect(Math.round(r.x(0)),top,1,H)}
@@ -261,16 +353,18 @@ function line(r,a,l,h,x,colour,width=1.5){
  let xx=x(i);if(!pen)g.moveTo(xx,r.y(lo));else g.lineTo(xx,r.y(lo));if(lo!==hi)g.lineTo(xx,r.y(hi));pen=!gap}
  g.stroke()
 }
-function nice(v){let f=10**Math.floor(Math.log10(v));for(let k of [1,2,2.5,5,10])if(f*k>=v)return f*k;return v}
+function nice(v){v*=1-1e-9;let f=10**Math.floor(Math.log10(v));for(let k of [1,2,2.5,5,10])if(f*k>=v)return f*k;return v}
 function cross(r,x,color,label){
  const {g,T,W,L,H}=r;g.strokeStyle=color;g.setLineDash([4,4]);g.beginPath();g.moveTo(x,T);g.lineTo(x,T+H);g.stroke();g.setLineDash([]);
  if(label){g.fillStyle=color;g.fillRect(x-8,T,16,16);g.textAlign='center';g.fillStyle='#10131b';g.fillText(label,x,T+8)}
 }
 function draw(){
- dirty=false;keepZoom(data);const a=data?.v||[],n=a.length,m=data?.m||{},rate=m.Rate||1,first=data?.first||0;
+ dirty=false;if(scr(data))onScreen(data);keepZoom(data);const a=data?.v||[],n=a.length,m=data?.m||{},rate=m.Rate||1,first=data?.first||0;
  let [l,h]=n?visible(data):[0,0];h=Math.min(n,Math.max(l+1,h));let t0=n?(first+l)/rate:0,t1=n?(first+Math.max(l+1,h-1))/rate:1;
- if(n&&x1-x0>1){let k=data.len||n,b=first+(data.base||0);t0=(b+x0*k)/rate;t1=(b+x1*k)/rate}
+ if(n&&(data.scr||x1-x0>1)){let k=data.len||n,b=first+(data.base||0);t0=(b+x0*k)/rate;t1=(b+x1*k)/rate}
  let [rl,rh]=n?region(data):[0,0];if(sel&&rh-rl<2){sel=null;[rl,rh]=n?visible(data):[0,0]}
+ // Как и прибор, без выделения и увеличения измеряем всю запись: периодов больше, цифры стоят.
+ if(n&&data.scr&&!sel&&x0===0&&x1===1)[rl,rh]=[0,n];
  let end=rh;while(end>rl&&!Number.isFinite(a[end-1]))end--;let begin=end;
  while(begin>rl&&Number.isFinite(a[begin-1]))begin--;
  let stats=measure(a,begin,end,rate);keys.forEach((s,i)=>txt('m'+i,stats[i]||'—'));
@@ -279,6 +373,7 @@ function draw(){
  if(!isFinite(lo)){lo=-1;hi=1}
  let vd=(m.Vdiv||0)*.001*(m.X10?10:1),div=nice(Math.max((hi-lo)/6,vd||1e-6));
  if(!baseY||hi>baseY.c+baseY.d*4||lo<baseY.c-baseY.d*4||div<baseY.d/3)baseY={c:Math.round((hi+lo)/2/div)*div,d:div};
+ if(n&&data.scr)baseY={c:-C.off*vpc(),d:25*vpc()};
  div=baseY.d/yzoom;let mid=baseY.c+dy;
  if(view!=='fft'){
  let r=area($('scope'));range.time=r;grid(r,mid-4*div,mid+4*div,t0,t1,false);let {g,L,T:top,W,H}=r;
@@ -286,7 +381,7 @@ function draw(){
  line(r,ref.v,rl,rh,i=>r.x((i+ref.first)/ref.m.Rate),'#fbb767',1.25)}
  if(n){
  if(data.frame&&first<=0&&first+n>0){cross(r,r.x(0),'#e7af69','T');if(Number.isFinite(m.Level)){
- g.strokeStyle='#e7af6977';g.setLineDash([6,6]);g.beginPath();let y=r.y((m.Level-m.Zero)*m.Vdiv*.00004*(m.X10?10:1));g.moveTo(L,y);g.lineTo(L+W,y);g.stroke();g.setLineDash([])}}
+ g.strokeStyle='#e7af6977';g.setLineDash([6,6]);g.beginPath();let y=r.y(data.scr?(C.lvl-128-C.off)*vpc():(m.Level-m.Zero)*m.Vdiv*.00004*(m.X10?10:1));g.moveTo(L,y);g.lineTo(L+W,y);g.stroke();g.setLineDash([])}}
  let d=a,sm=+$('smooth').value;
  if(sm>1){d=new Float32Array(h);let sum=0,start=l;for(let i=l;i<h;i++){if(!Number.isFinite(a[i])){start=i+1;sum=0;d[i]=NaN;continue}sum+=a[i];if(i-start>=sm)sum-=a[start++];d[i]=sum/(i-start+1)}}
  const xx=i=>r.x((i+first)/rate);
@@ -300,7 +395,7 @@ function draw(){
  }
  if(mouse?.kind==='time'&&!clean){let i=near(mouse.p);cross(r,xx(i),'#879bb3','');txt('point',T((first+i)/rate)+'  ·  '+V(a[i])+(data.raw&&Number.isFinite(a[i])?'  ·  ADC '+data.raw[i]:''))}
  }
- g.restore();txt('divt',n?T((t1-t0)/10)+'/дел':'—');txt('divv',n?V(div)+'/дел':'—');txt('traceName',n?count(h-l)+' т. · '+Hz(rate):'—')
+ g.restore();if(n&&data.scr&&!clean)handles(r);txt('divt',n?T(r.dt)+'/дел':'—');txt('divv',n?V(r.dv)+'/дел':'—');txt('traceName',n?count(h-l)+' т. · '+Hz(rate):'—')
  }
  if(view!=='time'){
  let r=area($('spec'));range.fft=r;let {g,L,W}=r;
@@ -319,6 +414,7 @@ function draw(){
  g.restore();ft=d;$('spectrumSave').disabled=!d;txt('resolution',d?count(size)+' т.  ·  Δf '+Hz(df)+'  ·  дБВ (пик)':'Нужно 16 непрерывных точек');txt('peak',levels.length?'Пик '+Hz(levels[0][0]):'—');
  pairs('tones',levels.map(([f,v])=>[Hz(f),num(v,3)+' дБВ']))
  }
+ paintPanel();$('fit').classList.toggle('on',!!data?.scr&&!home());txt('fit',data?.scr?'Как на приборе':'Вписать');
  let meta=[['Дискретизация',n?Hz(rate):'—'],['Вход',vd?(m.DC?'DC':'AC')+'  ×'+(m.X10?10:1):'—'],['На приборе',vd?V(vd)+'/дел':'—'],['Триггер',data?.frame&&m.Mode!=null?(['Auto','Normal','Single'][m.Mode]||'—')+(m.Edge?' ↘':' ↗'):'—'],['Уровень',data?.frame&&m.Level!=null?V((m.Level-m.Zero)*vd/25):'—'],['Сработал',data?.frame&&m.Trig!=null?(m.Trig?'Да':'Нет'):'—']];
  pairs('params',meta);
  $('deltas').hidden=!cursors||!n;$('fragment').hidden=!sel;$('scales').hidden=!!sel;
@@ -328,8 +424,12 @@ function draw(){
  for(let id of ['csv','png','save','ref','cursor','zin','zout','uart'])$(id).disabled=!n;
  txt('ch',isFile?'CSV':S.Port==='demo'?'ДЕМО':'CH 1')
 }
+function flag(g,x,y,c,dir,t){g.fillStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(x-dir*7,y-8);g.lineTo(x-dir*22,y-8);g.lineTo(x-dir*22,y+8);g.lineTo(x-dir*7,y+8);g.fill();g.fillStyle='#0b1017';g.font='bold 11px Consolas, monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x-dir*14,y+.5)}
+function handles(r){let {g,L,T:top,W,H}=r,in_=v=>clamp(r.y(v),top,top+H);
+ r.zy=in_(0);r.ly=in_((C.lvl-128-C.off)*vpc());r.tx=clamp(r.x(0),L,L+W);
+ g.fillStyle='#090f16';g.fillRect(L-26,r.zy-9,26,18);flag(g,L-1,r.zy,'#55e3c3',1,'0');flag(g,L+W+1,r.ly,'#e7af69',-1,'У')}
 function seg(id,value){for(let el of $(id).children)el.classList.toggle('on',el.dataset.value===value)}
-function setView(v){view=v;seg('views',v);$('timeBox').hidden=v==='fft';$('fftBox').hidden=$('peaks').hidden=v==='time';$('fftBox').classList.toggle('flexall',v==='fft');(v==='fft'?$('spec'):$('scope')).parentNode.append($('empty'));dirty=true}
+function setView(v){view=v;document.querySelector('.visual').classList.toggle('split',v==='split');seg('views',v);$('timeBox').hidden=v==='fft';$('fftBox').hidden=$('peaks').hidden=v==='time';$('fftBox').classList.toggle('flexall',v==='fft');(v==='fft'?$('spec'):$('scope')).parentNode.append($('empty'));dirty=true}
 function setMode(m){mode=m;seg('modes',m);$('rate').hidden=$('span').hidden=m!=='log';$('single').hidden=m==='log'}
 for(let b of $('views').children)b.onclick=()=>setView(b.dataset.value);
 for(let b of $('modes').children)b.onclick=()=>setMode(b.dataset.value);
@@ -364,7 +464,10 @@ for(let [id,kind] of [['scope','time'],['spec','fft']]){
  c.addEventListener('gestureend',e=>e.preventDefault());
  c.ondblclick=()=>{if(kind==='time')fit();else $('ffit').click()};
  const grab=e=>{
- if(kind!=='time'||e.altKey||e.button===1||!range.time)return null;let x=e.offsetX,r=range.time,cx=p=>r.L+p*r.W;
+ if(kind!=='time'||e.button===1||!range.time)return null;let x=e.offsetX,y=e.offsetY,r=range.time;
+ if(scr(data)&&live()){if(Math.abs(y-r.zy)<11&&x>r.L-28&&x<r.L+3)return {dev:'off'};if(Math.abs(y-r.ly)<11&&x>r.L+r.W-3)return {dev:'lvl'};if(S.Mode!=='log'&&Math.abs(x-r.tx)<11&&y<r.T+20)return {dev:'pos'}}
+ if(e.altKey||tool==='move')return scr(data)&&live()&&home()?{dev:'move',off:C.off,pos:C.pos}:{hand:true};
+ let cx=p=>r.L+p*r.W;
  let j=Math.abs(cx(cpos[0])-x)<Math.abs(cx(cpos[1])-x)?0:1;if(cursors&&Math.abs(cx(cpos[j])-x)<8)return {j};
  if(sel){let k=Math.abs(X(sel[0])-x)<Math.abs(X(sel[1])-x)?0:1;if(Math.abs(X(sel[k])-x)<8)return {from:sel[1-k],moved:true}}
  return {from:timeAt(pos(e))}
@@ -372,19 +475,78 @@ for(let [id,kind] of [['scope','time'],['spec','fft']]){
  c.onpointerdown=e=>{if(!data||e.button>1)return;c.setPointerCapture(e.pointerId);
  // В логгере график уезжает: на время выделения экран стоит, после простого щелчка идёт дальше.
  let k=grab(e),paused=!!k&&k.from!==undefined&&S.Running&&S.Mode==='log'&&!held;if(paused){held=true;draw();k=grab(e)}
+ if(k?.dev||k?.hand)c.style.cursor=k.dev&&k.dev!=='move'?c.style.cursor:'grabbing';
  drag={p:pos(e),x:e.offsetX,y:e.offsetY,x0,x1,f0,f1,dy,paused,...k};dirty=true};
- c.onpointermove=e=>{let p=pos(e);mouse={kind,p};if(!drag){let k=data&&grab({offsetX:e.offsetX,altKey:e.altKey});c.style.cursor=k&&(k.moved||k.j>=0)?'ew-resize':e.altKey?'grab':'';dirty=true;return}
+ c.onpointermove=e=>{let p=pos(e);mouse={kind,p};if(!drag){let k=data&&grab({offsetX:e.offsetX,offsetY:e.offsetY,altKey:e.altKey});c.style.cursor=!k?'':k.dev==='off'||k.dev==='lvl'?'ns-resize':k.moved||k.j>=0||k.dev==='pos'?'ew-resize':k.hand||k.dev==='move'?'grab':'';dirty=true;return}
  let d=drag;
+ if(d.dev){devDrag(d,e,p);return}
  if(d.j>=0)cpos[d.j]=p;
  else if(d.from!==undefined){if(d.moved||Math.abs(e.offsetX-d.x)>4){if(d.paused&&!d.moved)toast('Экран на паузе, приём продолжается');d.moved=true;let t=timeAt(p);select(t<d.from?[t,d.from]:[d.from,t])}}
  else if(kind==='time'){let w=d.x1-d.x0;x0=place(d.x0+(d.p-p)*w,w);x1=x0+w;let r=range.time;dy=d.dy+(e.offsetY-d.y)*(r.high-r.low)/r.H}
  else{let w=d.f1-d.f0;f0=place(d.f0+(d.p-p)*w,w);f1=f0+w}dirty=true};
- c.onpointerup=()=>{let d=drag;drag=null;if(d?.from===undefined||d.moved)return;if(d.paused)held=false;
+ c.onpointerup=()=>{let d=drag;drag=null;c.style.cursor='';if(d?.dev)return devDrop(d);if(d?.from===undefined||d.moved)return;if(d.paused)held=false;
  if(cursors)cpos[Math.abs(cpos[0]-d.p)<Math.abs(cpos[1]-d.p)?0:1]=d.p;else select(null);dirty=true};
- c.onpointercancel=()=>drag=null;c.onpointerleave=()=>{mouse=null;txt('point','');txt('fpoint','');dirty=true}
+ c.onpointercancel=()=>{let d=drag;drag=null;if(d?.dev)devDrop(d)};c.onpointerleave=()=>{mouse=null;txt('point','');txt('fpoint','');dirty=true}
 }
+// Во время перетаскивания настройка держится локально; смещение уходит в прибор при отпускании, иначе вход не успевает успокоиться.
+function devDrag(d,e,p){
+ let r=range.time,code=128+dy/vpc()+(.5-(e.offsetY-r.T)/r.H)*200/yzoom,at=(k,v)=>put(k,v,Infinity);
+ if(d.dev==='off')at('off',Math.round(code-128));
+ if(d.dev==='lvl'){at('lvl',Math.round(code));tell('lvl')}
+ if(d.dev==='pos'){at('pos',Math.round((x0+p*(x1-x0))*300));tell('pos')}
+ if(d.dev==='move'){at('off',Math.round(d.off-(e.offsetY-d.y)/r.H*200/yzoom));if(S.Mode!=='log')at('pos',Math.round(d.pos+(p-d.p)*(x1-x0)*300))}
+ dirty=true
+}
+function devDrop(d){for(let k of d.dev==='move'?['off','pos']:[d.dev])if(pend[k]?.t===Infinity){let v=pend[k].v;delete pend[k];put(k,v);if(v!==S.Ctl?.[k])tell(k)}dirty=true}
 for(let t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
 $('fit').onclick=fit;$('ffit').onclick=()=>{f0=0;f1=1;maxima=null;dirty=true};
+const LIM={tdiv:[0,18],vdiv:[0,9],off:[-100,100],lvl:[0,255],pos:[0,299],gfreq:[1,50000],gamp:[1,30],goff:[0,31],gdc:[0,31],gduty:[1,99],ubaud:[300,921600]},STEP={off:5,lvl:2,pos:10};
+VDIV.forEach((v,i)=>$('v_vdiv').add(new Option('',i)));TDIV.forEach((v,i)=>$('v_tdiv').add(new Option(T(v*1e-9),i)));
+function merge(){let now=performance.now();if(!S.Ctl){C=null;pend={};return}
+ for(let k in pend)if(pend[k].t<now||pend[k].t!==Infinity&&S.Ctl[k]===pend[k].v)delete pend[k];
+ C={...S.Ctl};for(let k in pend)C[k]=pend[k].v}
+// Уровень запуска прибор ведёт за сигналом сам: повторяем его расчёт, чтобы метка не прыгала.
+function put(k,v,till=performance.now()+700){
+ if(!C)return;if(LIM[k])v=clamp(v,...LIM[k]);let z=128+C.off,lvl=C.lvl;
+ if(k==='vdiv'){let q=(lvl-z)*VDIV[C.vdiv]/VDIV[v];lvl=clamp(z+Math.sign(q)*Math.round(Math.abs(q)),0,255)}
+ if(k==='off')lvl=clamp(lvl+v-C.off,0,255);
+ if(lvl!==C.lvl)pend.lvl={v:lvl,t:till};pend[k]={v,t:till};merge();dirty=true
+}
+function tell(k,line='SET '+k+' '+(pend[k]?.v??C[k])){delete outbox[k];outbox[k]=line;if(!flushing){flushing=1;setTimeout(flush,45)}}
+async function flush(){let q=Object.values(outbox);outbox={};try{if(q.length)await api('ctl',{Cmd:q.join(';')})}catch(e){toast(e.message)}
+ if(Object.keys(outbox).length)setTimeout(flush,45);else flushing=0}
+function set(k,v){if(!live()||C.busy)return;let was=C[k];put(k,v);if(C[k]===was)return;
+ if(k==='tdiv'||k==='pos'){x0=0;x1=1}if(k==='vdiv'||k==='off'){yzoom=1;dy=0}
+ tell(k);if(k==='mode'&&v===2&&!C.run){put('run',1);tell('run')}}
+function command(name){if(!live()||C.busy)return;if(name==='AUTO')fit();put('busy',{AUTO:1,ZERO:2,SAVE:3}[name],performance.now()+600);tell(name,name)}
+function bump(k,d){if(C)set(k,C[k]+d*(STEP[k]||1))}
+for(let b of document.querySelectorAll('.step [data-d]')){let k=b.parentNode.dataset.k,d=+b.dataset.d,t;
+ const off=()=>clearTimeout(t),again=ms=>t=setTimeout(()=>{if(b.matches(':disabled'))return;bump(k,d);again(80)},ms);
+ b.onpointerdown=e=>{if(e.button)return;bump(k,d);again(400)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.onclick=e=>{if(!e.detail)bump(k,d)}}
+for(let g of document.querySelectorAll('#panel .seg'))for(let b of g.children)b.onclick=()=>set(g.dataset.k,+b.dataset.value);
+for(let k of ['vdiv','tdiv','aoff'])$('v_'+k).onchange=e=>{set(k,+e.target.value);e.target.blur()};
+$('v_gen').onchange=e=>set('gen',+e.target.checked);
+for(let [k,v] of [['off',0],['pos',150]])$('v_'+k).onclick=()=>set(k,v);
+$('v_lvl').onclick=()=>{if(!data)return;let lo=Infinity,hi=-Infinity;for(let v of data.v){if(v<lo)lo=v;if(v>hi)hi=v}if(isFinite(lo))set('lvl',Math.round((lo+hi)/2/vpc())+128+C.off)};
+$('auto').onclick=()=>command('AUTO');$('acq').onclick=()=>set('run',C?.run?0:1);$('devSave').onclick=()=>command('SAVE');
+$('devZero').onclick=()=>$('zero').showModal();$('zeroNo').onclick=()=>$('zero').close();$('zeroYes').onclick=()=>{$('zero').close();command('ZERO')};
+$('genFold').onclick=()=>go('gen');$('noteBtn').onclick=()=>tell('page','SET page 0');
+function setTool(t){tool=t;seg('tool',t);txt('tip',t==='move'?'Тяните график — сдвиг, щипок — масштаб':'Потяните — фрагмент, щипок — масштаб')}
+for(let b of $('tool').children)b.onclick=()=>setTool(b.dataset.value);
+function paintPanel(){
+ let on=live(),c=C||{},log=S.Mode==='log',busy=on&&c.busy,ok=on&&!busy,x=c.x10?10:1;
+ for(let [id,yes] of [['ctlV',ok],['ctlH',ok&&!log],['ctlT',ok&&!log],['ctlG',ok],['ctlD',ok]])$(id).disabled=!yes;
+ $('auto').disabled=$('acq').disabled=!ok||log;$('auto').classList.toggle('busy',busy===1);txt('auto',busy===1?'Подбираю…':'AUTO');
+ let go=on&&c.run;$('acq').classList.toggle('go',!!go);if($('acq').dataset.s!==String(!!go)){$('acq').dataset.s=String(!!go);$('acq').innerHTML='<i class="dot"></i>'+(go?'Захват идёт':'Захват стоит')}
+ let msg=!S.Running||isFile?'':S.Connected&&!S.Ctl&&S.Mode!=='single'&&S.FW?'Эта версия Open Firmware только передаёт сигнал. Чтобы управлять отсюда, нужна обновлённая прошивка.':busy===2?'Автоноль: не отсоединяйте щуп от земли.':busy===3?'Прибор сохраняет снимок…':on&&c.page?'На приборе открыто меню, захват ждёт.':on&&c.uncal?'Калибровка не найдена: напряжение приблизительное.':'';
+ $('note').hidden=!msg;txt('noteText',msg);$('noteBtn').hidden=!(on&&!busy&&c.page);
+ if(!C){for(let k of ['off','pos','lvl'])txt('v_'+k,'—');txt('genSum','');for(let id of ['v_vdiv','v_tdiv'])$(id).value='';return}
+ for(let g of document.querySelectorAll('#panel .seg'))for(let b of g.children)b.classList.toggle('on',+b.dataset.value===c[g.dataset.k]);
+ if($('v_vdiv').dataset.x!==String(x)){$('v_vdiv').dataset.x=x;VDIV.forEach((v,i)=>$('v_vdiv').options[i].text=V(v*x/1000))}
+ for(let k of ['vdiv','tdiv','aoff'])if(document.activeElement!==$('v_'+k))$('v_'+k).value=c[k];
+ txt('v_off',V(+(c.off*vpc()).toPrecision(3)));txt('v_lvl',V(+((c.lvl-128-c.off)*vpc()).toPrecision(3)));txt('v_pos',T(+((c.pos-150)/30*TDIV[c.tdiv]*1e-9).toPrecision(3)));
+ $('v_gen').checked=!!c.gen;txt('genSum',genText())
+}
 $('zin').onclick=()=>zoom('time',.5,.5);$('zout').onclick=()=>zoom('time',.5,2);
 $('cursor').onclick=()=>{cursors=!cursors;$('cursor').classList.toggle('on',cursors);dirty=true};
 $('ref').onclick=()=>{ref=ref?null:data;$('ref').classList.toggle('on',!!ref);txt('ref',ref?'Снять эталон':'Эталон');dirty=true};
@@ -462,7 +624,8 @@ function ports(s){let k=JSON.stringify([s.Ports,s.Auto]);if(k===oldPorts)return;
 function update(s){
  let newSession=s.Session!==lastSession;
  if(newSession){lastSession=s.Session;held=isFile=false;latest=data=null;select(null);resetRing();fit();speedAt=performance.now();prevN=prevF=0;dirty=true;txt('speed','')}
- let prev=S;S=s;ports(s);
+ let prev=S,was=JSON.stringify(C);S=s;ports(s);merge();if(JSON.stringify(C)!==was||prev.Connected!==s.Connected||prev.FW!==s.FW)dirty=true;
+ if(prev.Ctl?.busy&&s.Ctl&&!s.Ctl.busy)toast({1:'Настройки подобраны',2:'Автоноль завершён, итог смотрите на экране прибора',3:'Прибор закончил сохранение, итог на его экране'}[prev.Ctl.busy]);
  if(s.Blocks?.length){
  for(let b of s.Blocks){let d=ingest(b);if(d)latest=d}
  if(!held){if(!lastM||!data||filled<300000||performance.now()-lastRing>165){data=lastM?recent():latest;lastRing=performance.now();dirty=true}}
@@ -474,25 +637,25 @@ function update(s){
  let demo=s.Port==='demo',running=s.Running;
  txt('state',isFile?'Файл CSV':(demo?'Демо · ':'')+(running&&demo?'Синтетический сигнал':s.Hint));$('status').className='status '+(demo&&!isFile?'warn':s.Connected?'good':'');
  if(prev.Running!==running)$('run').innerHTML=icon(running?'stop':'run')+(running?'Стоп':'Старт');
- $('run').classList.toggle('live',running);
+ $('run').classList.toggle('live',running);$('single').hidden=mode==='log'||running;
  for(let el of [$('port'),$('scan'),$('single'),$('rate'),$('open'),$('demo'),...$('modes').children])el.disabled=running;
  $('rec').disabled=!running||!s.Connected||s.Mode==='single';$('rec').classList.toggle('rec',s.Recording);
  txt('recText',s.Recording?'Стоп · '+(s.Size/1048576).toFixed(1)+' МиБ':'Запись');
  $('hold').disabled=!data||(!running&&!held);$('hold').classList.toggle('on',held);if($('hold').dataset.h!==String(held)){$('hold').dataset.h=String(held);$('hold').innerHTML=icon(held?'run':'pause')+(held?'Вернуться':'Пауза')}
- let msg=[s.Error,s.RecError].filter(Boolean).join(' · ');
+ document.body.classList.toggle('live',live());let msg=[s.Error,s.RecError].filter(Boolean).join(' · ');
  if(running&&s.Mode==='log'&&s.Rate*+$('span').value>LIMIT)msg+='  Окно ограничено '+LIMIT/s.Rate+' с (5 млн точек).';
  $('err').hidden=!msg||isFile;txt('err',msg);
  for(let [id,v] of [['counts',s.Frames],['samples',s.Samples],['bad',s.Bad],['gaps',s.Gaps]]){txt(id,count(v));if(id==='bad'||id==='gaps')$(id).classList.toggle('warn',v>0)}
- txt('modeText',isFile?'CSV · локально':held?'Экран на паузе':running?(s.Mode==='log'?'Логгер':'Кадры'):'Стоп');
- pairs('source',[['Порт',isFile?'CSV':demo?'Демо':s.Port==='auto'?(s.Auto||'Поиск'):(s.Port||s.Auto||'—')],['Прошивка',isFile?'—':s.FW||'—'],['Ответ',isFile?'—':s.Last||'—']]);
- if(!isFile)txt('infoBox',s.Recording?'Идёт запись · '+s.File:demo?'Демонстрационные данные. Для измерения выберите USB.':running&&!s.Connected?'Включите Open Firmware и закройте другие программы, работающие с прибором.':s.File?'Последний файл · '+s.File:'Вход, развёртка, генератор и триггер настраиваются на приборе.');
+ txt('modeText',isFile?'CSV · локально':held?'Экран на паузе':running?'Идёт приём':'Стоп');
+ pairs('source',[['Порт',isFile?'CSV':demo?'Демо':s.Port==='auto'?(s.Auto||'Поиск'):(s.Port||s.Auto||'—')],['Прошивка',isFile?'—':s.FW||'—'],['Ответ',isFile?'—':s.Last||'—'],['Батарея',s.Ctl?.batt?'≈ '+s.Ctl.batt+' %':'—']]);
+ if(!isFile)txt('infoBox',s.Recording?'Идёт запись · '+s.File:demo?'Демонстрационные данные. Для измерения выберите USB.':running&&!s.Connected?'Включите Open Firmware и закройте другие программы, работающие с прибором.':s.File?'Последний файл · '+s.File:'Изменения отсюда сразу видны на экране прибора, и наоборот.');
  if(prev.Error!==s.Error||prev.Running!==running)dirty=true
 }
 async function action(a,args={}){if(locked||exited)return;locked=true;
  try{await api(a,args)}catch(e){toast(e.message)}finally{locked=false}}
 async function poll(){if(exited)return;try{let s=await api('poll');failures=0;update(s)}catch(e){if(++failures>=3){$('err').hidden=false;txt('err','Соединение с программой потеряно. Запустите программу заново. '+e.message)}}
  if(!exited)setTimeout(poll,S.Running?25:130)}
-function render(now){if(dirty&&now-lastPaint>(data?.v.length>300000?170:26)){draw();lastPaint=now}if(!exited)requestAnimationFrame(render)}
+function render(now){if(page==='gen')drawGen(now);if(dirty&&now-lastPaint>(data?.v.length>300000?170:26)){draw();lastPaint=now}if(!exited)requestAnimationFrame(render)}
 function start(m=mode,p=$('port').value){action('start',{Mode:m,Port:p,Rate:+$('rate').value})}
 $('run').onclick=()=>S.Running?action('stop'):start();$('quick').onclick=()=>start();$('single').onclick=()=>start('single');
 $('demo').onclick=()=>{$('port').value='demo';setMode('frames');start()};
@@ -502,8 +665,282 @@ $('help').onclick=()=>$('manual').showModal();$('closeHelp').onclick=()=>$('manu
 $('exit').onclick=async()=>{if(S.Recording&&!confirm('Завершить запись и выйти?'))return;exited=true;try{await api('quit')}catch{}document.body.innerHTML='<div style="margin:auto">DSO-510 Studio завершена. Окно можно закрыть.</div>';window.close()};
 window.addEventListener('pagehide',()=>{if(!exited)navigator.sendBeacon('control',JSON.stringify({Action:'stop'}))});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.code==='KeyS'){e.preventDefault();if(!e.repeat&&!$('manual').open&&!$('serial').open)$('save').click();return}
- if($('manual').open||$('serial').open||e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- let id={Space:'run',KeyC:'cursor',KeyH:'hold',Digit0:'fit',KeyS:'csv',KeyZ:'fragZoom',Escape:'fragOff'}[e.code];if(id){e.preventDefault();$(id).click()}else if(e.code==='KeyF')setView(view==='time'?'split':view==='split'?'fft':'time')});
+ if($('manual').open||$('serial').open||$('zero').open||['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Digit1'||e.code==='Digit2')return go(e.code==='Digit2'?'gen':'scope');
+ if(page==='gen'){if(e.code==='Space'){e.preventDefault();$('run').click()}else if(e.code==='KeyG')$('gPower').click();return}
+ let a=e.code.startsWith('Arrow')&&e.code.slice(5);if(a&&live()){e.preventDefault();let up=a==='Up'||a==='Right'?1:-1,v=a==='Up'||a==='Down';if(S.Mode==='log'&&!v)return;return e.shiftKey?bump(v?'off':'pos',up):bump(v?'vdiv':'tdiv',v?-up:up)}
+ if(e.repeat)return;if(e.code==='KeyV'||e.code==='KeyM')return setTool(e.code==='KeyM'?'move':'select');
+ let id={Space:'run',KeyC:'cursor',KeyH:'hold',KeyA:'auto',KeyR:'acq',Digit0:'fit',KeyS:'csv',KeyZ:'fragZoom',Escape:'fragOff'}[e.code];if(id){e.preventDefault();$(id).click()}else if(e.code==='KeyF')setView(view==='time'?'split':view==='split'?'fft':'time')});
 new ResizeObserver(()=>dirty=true).observe($('scope'));new ResizeObserver(()=>dirty=true).observe($('spec'));
-setMode('frames');setView('time');requestAnimationFrame(render);poll()
+// ---------- Генератор ----------
+const sinc=u=>Math.abs(u)<1e-9?1:Math.sin(u)/u,bump2=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
+const rnd=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// nat — номер формы в приборе, остальные отправляются туда таблицей из 400 точек.
+const SH=[
+ {id:'sine',n:'Синус',nat:0,f:x=>.5+.5*Math.sin(2*pi*x)},{id:'square',n:'Меандр',nat:1,f:(x,p)=>x*100<p?1:0,p:['Заполнение',1,99,50,v=>v+' %']},
+ {id:'tri',n:'Треугольник',nat:2,f:(x,p)=>x*100<p?x*100/p:(1-x)*100/(100-p),p:['Симметрия',1,99,50,v=>v+' %']},{id:'saw',n:'Пила',nat:3,f:x=>x},
+ {id:'half',n:'Полуволна',nat:5,f:x=>Math.max(0,Math.sin(2*pi*x))},{id:'full',n:'Две полуволны',nat:6,f:x=>Math.sin(pi*x)},
+ {id:'rise',n:'Эксп. рост',nat:7,f:x=>(1-Math.exp(-5*x))/(1-Math.exp(-5))},{id:'fall',n:'Эксп. спад',nat:8,f:x=>(Math.exp(-5*x)-Math.exp(-5))/(1-Math.exp(-5))},{id:'dc',n:'Постоянный',nat:4,f:()=>.5},
+ {id:'step',n:'Лестница ↑',f:(x,p)=>Math.floor(x*p)/(p-1),p:['Ступеней',2,20,8,v=>v]},{id:'rstep',n:'Лестница ↓',f:(x,p)=>1-Math.floor(x*p)/(p-1),p:['Ступеней',2,20,8,v=>v]},
+ {id:'multi',n:'Мультитон',f:(x,p)=>{let s=0;for(let k=1;k<=p;k++)s+=Math.sin(2*pi*(2*k-1)*x+k*k);return s},norm:1,p:['Тонов',2,8,3,v=>v]},
+ {id:'sinc',n:'Sinc',f:(x,p)=>sinc((x-.5)*2*pi*p),norm:1,p:['Лепестков',2,20,8,v=>v]},{id:'lor',n:'Лоренц',f:(x,p)=>1/(1+((x-.5)*200/p)**2),norm:1,p:['Ширина',1,40,10,v=>v+' %']},
+ {id:'noise',n:'Шум',f:null,p:['Вариант',1,50,1,v=>v]},{id:'ecg',n:'ЭКГ',f:x=>.12*bump2(x,.2,.035)-.12*bump2(x,.335,.01)+bump2(x,.36,.012)-.22*bump2(x,.385,.012)+.28*bump2(x,.6,.06),norm:1},
+ {id:'servo',n:'Серво',f:(x,p)=>x*20000<p?1:0,p:['Импульс',500,2500,1500,v=>num(v/1000)+' мс',50]},{id:'draw',n:'Рисунок',f:null}];
+const byId=Object.fromEntries(SH.map(s=>[s.id,s])),byNat=[];SH.forEach(s=>{if(s.nat!==undefined)byNat[s.nat]=s});
+let page='scope',gm='wave',P=Object.fromEntries(SH.map(s=>[s.id,s.p?.[3]])),known={},probe=false,drawn=new Float32Array(400).map((_,i)=>.5+.35*Math.sin(i*pi/200)+.12*Math.sin(i*pi/40)),mine=[];
+const tx=(id,s)=>{let e=$(id);if(e.textContent!==String(s))e.textContent=s},arbOK=()=>live()&&S.Ctl.garb!==undefined;
+function table(id,p=P[id]){
+ let s=byId[id],t=new Float32Array(400);if(id==='draw')t.set(drawn);else if(id==='noise'){let r=rnd(p*7919);for(let i=0;i<400;i++)t[i]=(r()+r()+r())/3}else for(let i=0;i<400;i++)t[i]=s.f((i+(id==='servo'||id==='square'?0:.0))/400,p);
+ if(s.norm||id==='noise'){let lo=Math.min(...t),hi=Math.max(...t);for(let i=0;i<400;i++)t[i]=(t[i]-lo)/(hi-lo||1)}return t}
+function current(){ // что сейчас играет прибор
+ if(!C)return {id:'sine',t:table('sine')};if(C.gwave===9)return known[C.garb]||{id:'ext',t:null};if(C.gwave===10)return {id:'uart',t:null};
+ let s=byNat[C.gwave];return {id:s.id,t:table(s.id,s.id==='square'?C.gduty:s.id==='tri'?50:undefined)}}
+const hex=(v,n)=>v.toString(16).padStart(n,'0');
+const setAll=o=>{for(let k in o)if(C&&C[k]!==undefined){put(k,o[k]);tell(k)}};
+function pick(id){
+ let s=byId[id];if(!live()||C.busy)return;stopSweep();
+ if(C.gwave===10&&waveLv){setAll({gamp:waveLv[0],goff:waveLv[1]});waveLv=null}
+ if(id==='servo'&&current().id!=='servo')setAll({gfreq:50,gamp:30,goff:15});
+ if(s.nat!==undefined&&!(id==='tri'&&P.tri!==50)){if(C.gwave!==s.nat)setAll({gwave:s.nat});if(id==='square')P.square=C.gduty}
+ else if(!arbOK())return toast('Для этой формы нужна новая Open Firmware');
+ else{
+ let t=table(id),q=Array.from(t,v=>Math.round(clamp(v,0,1)*4095)),h=7;for(let v of q)h=(h*31+v)%999983;h++;known[h]={id,p:P[id],t};
+ if(S.Ctl.garb!==h)for(let i=0;i<400;i+=32)tell('arb'+i,'ARB '+i+' '+q.slice(i,i+32).map(v=>hex(v,3)).join(''));
+ delete outbox.gwave;put('garb',h);put('gwave',9);tell('garb','SET garb '+h)}
+ refit()
+}
+const nameOf=()=>{let c=current();return c.id==='uart'?'UART '+C.ubaud:c.id==='ext'?'Форма с ПК':byId[c.id].n};
+const genText=()=>!C?'':!C.gen?'выключен':C.gwave===10?nameOf():nameOf()+(C.gwave===4?' '+V(C.gdc/10):' · '+Hz(C.gfreq));
+// ---------- осциллограф под генератор
+let refitTimer;function refit(){if(!probe||gm!=='wave')return;clearTimeout(refitTimer);refitTimer=setTimeout(fitScope,200)}
+function fitScope(){
+ if(!live()||S.Mode==='log')return;let dc=C.gwave===4,mid=(dc?C.gdc:C.goff)/10,amp=dc?0:C.gamp/10,k=C.x10?10:1,vd=0;
+ while(vd<9&&(VDIV[vd]*k/1000*6<amp||VDIV[vd]*k/1000*3.9<mid))vd++;
+ let td=0;while(td<18&&TDIV[td]*1e-8*C.gfreq<1.99)td++;
+ let off=-Math.round(mid*25000/VDIV[vd]/k);
+ setAll({vdiv:vd,tdiv:td,off,pos:150,dc:1,mode:0,edge:0,run:1});setAll({lvl:128});fit()}
+async function needMode(m,rate){
+ if(S.Running&&S.Mode===m&&(m!=='log'||S.Rate===rate)&&live())return true;
+ setMode(m);if(rate)$('rate').value=rate;let port=$('port').value;await action('stop');await action('start',{Mode:m,Port:port,Rate:+$('rate').value});
+ for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,100));if(S.Mode===m&&live())return true}
+ toast('Прибор не ответил');return false}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function wait(f,ms){let t=performance.now();while(!f()){if(performance.now()-t>ms||!live())return false;await sleep(12)}return true}
+async function setProbe(on){probe=on;$('gProbe').classList.toggle('on',on);if(!on)return;
+ if(gm==='uart')await echoMode();else if(await needMode('frames'))fitScope()}
+$('gProbe').onclick=()=>setProbe(!probe);
+$('gScope').onclick=async()=>{let u=C?.gwave===10;if(!u&&await needMode('frames'))fitScope();go('scope')};
+// ---------- UART TX
+let uLv=[30,15],waveLv=null,kind='text',sending=false,echoed='',echoAt=0,txFrom=0;
+for(let b of [300,1200,2400,4800,9600,19200,38400,57600,74880,115200,230400,460800,921600])$('ubaud').add(new Option(b,b));
+function compose(){
+ let v=$('utext').value,eol=$('ueol').value,b;
+ if(kind==='hex'){let h=v.replace(/0x|[\s,;:]/gi,'');if(/[^0-9a-f]/i.test(h)||h.length%2)return null;b=h.match(/../g)?.map(x=>parseInt(x,16))||[];return b}
+ b=[];let last=0;const enc=t=>b.push(...new TextEncoder().encode(t));
+ for(let m of v.matchAll(/\\(n|r|t|0|\\|x[0-9a-fA-F]{2})/g)){enc(v.slice(last,m.index));let c=m[1];b.push(c[0]==='x'?parseInt(c.slice(1),16):{n:10,r:13,t:9,0:0,'\\':92}[c]);last=m.index+m[0].length}
+ enc(v.slice(last));for(let i=0;i<eol.length;i+=2)b.push(parseInt(eol.substr(i,2),16));return b}
+const frameBits=()=>1+(C?.ubits||8)+(C?.upar?1:0)+(C?.ustop||1);
+const show=b=>kind==='hex'?b.map(x=>hex(x,2).toUpperCase()).join(' '):new TextDecoder().decode(new Uint8Array(b)).replace(/\r/g,'␍').replace(/\n/g,'␊').replace(/[\0-\x09\x0b-\x1f]/g,'·');
+function log(cls,text){let d=document.createElement('div'),t=document.createElement('time');d.className=cls;t.textContent=new Date().toLocaleTimeString('ru-RU');d.append(t,text);$('ulog').append(d);while($('ulog').children.length>300)$('ulog').firstChild.remove();$('ulog').scrollTop=1e9}
+const echoRate=()=>[50,100,200,500].map(x=>x*1000).find(r=>r>=C.ubaud*5)||500000;
+async function echoMode(){
+ if(!C)return;if(C.ubaud*4>500000){toast('Щуп читает UART до 115200 бод. На большей скорости проверьте приёмником.');probe=false;$('gProbe').classList.remove('on');return}
+ if(await needMode('log',echoRate()))setAll({vdiv:C.x10?2:5,off:-75,dc:1})}
+function readEcho(sec){let d=recent(sec);if(!d)return [];try{return uart(d,C.ubaud,C.uinv,String(uLv[1]/10),C.ubits,C.upar).out.map(x=>x[1])}catch{return []}}
+async function send(){
+ if(!live()||sending)return;if(!arbOK())return toast('Для UART TX нужна новая Open Firmware');
+ if(C.utx&&C.urep){tell('send','SEND 0');return log('no','Повтор остановлен')}
+ let b=compose();if(!b)return toast('HEX: нужны пары цифр, например 48 65 6C');if(!b.length)return toast('Введите сообщение');
+ if(C.urep&&b.length>256)return toast('С повтором можно отправить до 256 байт');
+ stopSweep();sending=true;let echo=probe&&S.Mode==='log';
+ try{
+ if(C.gwave!==10)waveLv=[C.gamp,C.goff];if(C.gamp!==uLv[0]||C.goff!==uLv[1])setAll({gamp:uLv[0],goff:uLv[1]});
+ // Сначала линия поднимается в покой, иначе приёмник примет скачок за старт-бит.
+ if(C.gwave!==10||!C.gen){setAll({gwave:10,gen:1});await wait(()=>S.Ctl.gwave===10&&S.Ctl.gen===1,1500);await sleep(60)}
+ log('','→ '+show(b));
+ for(let at=0;at<b.length;at+=256){
+ let part=b.slice(at,at+256),ms=part.length*frameBits()/C.ubaud*1000;
+ for(let i=0;i<part.length;i+=48)tell('utx'+i,'UTX '+i+' '+part.slice(i,i+48).map(x=>hex(x,2)).join(''));
+ tell('send','SEND '+part.length);txFrom=performance.now();
+ await wait(()=>S.Ctl.utx===1||performance.now()-txFrom>ms+400,ms+600);
+ if(C.urep)return;
+ if(!await wait(()=>S.Ctl.utx===0,ms+2500))throw Error('Прибор не подтвердил отправку')
+ }
+ if(echo){let ms=b.length*frameBits()/C.ubaud*1000;await sleep(250);let r=readEcho(ms/1000+Math.ceil(b.length/256)*.15+.6).slice(-b.length),same=r.join()===b.join();
+ log(same?'in':'no',r.length?'← '+show(r)+(same?'   ✓ щуп принял то же самое':'   ✗ принято '+r.length+' из '+b.length+' байт, есть отличия'):'← щуп ничего не принял: проверьте провод и ×1/×10')}
+ }catch(e){toast(e.message)}finally{sending=false}
+}
+$('usend').onclick=send;$('uclear').onclick=()=>$('ulog').replaceChildren();
+$('utext').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+for(let b of $('ukind').children)b.onclick=()=>{let v=compose();kind=b.dataset.value;seg('ukind',kind);if(v&&kind==='hex'){$('utext').value=v.map(x=>hex(x,2).toUpperCase()).join(' ')}else if(kind==='text'&&v){let t=new TextDecoder().decode(new Uint8Array(v));for(let e of ['0d0a','0a','0d']){let q=e.match(/../g).map(x=>String.fromCharCode(parseInt(x,16))).join('');if($('ueol').value===e&&t.endsWith(q)){t=t.slice(0,-q.length);break}}$('utext').value=t}$('ueol').hidden=kind==='hex'};
+for(let g of document.querySelectorAll('#gfUart [data-u]'))for(let b of g.children)b.onclick=()=>set(g.dataset.u,+b.dataset.value);
+$('ubaud').onchange=e=>{set('ubaud',+e.target.value);e.target.blur();if(probe)echoMode()};$('urep').onchange=e=>{let v=+e.target.value;if(C?.utx&&C.urep)tell('send','SEND 0');set('urep',v);e.target.blur()};
+// ---------- свип и АЧХ
+let sweep=null,bode=null,refCurve=null;
+const pf=s=>{let m=String(s).trim().replace(',','.').match(/^([\d.]+)\s*([kкKК]?)/);return m?+m[1]*(m[2]?1000:1):NaN};
+const segv=id=>+$(id).querySelector('.on').dataset.value;
+for(let id of ['swLog','swLoop','boN'])for(let b of $(id).children)b.onclick=()=>seg(id,b.dataset.value);
+function limits(lo=1){let a=Math.round(pf($('swA').value)),b=Math.round(pf($('swB').value));if(!(a>=lo&&b<=50000&&a<b)){toast('Диапазон: от '+lo+' Гц до 50 кГц, «От» меньше «До»');return null}return [a,b]}
+function stopSweep(){if(sweep){clearInterval(sweep.t);sweep=null}if(bode?.run)bode.run=false}
+function startSweep(){
+ let r=limits(),T=pf($('swT').value);if(!r)return;if(!(T>=.5&&T<=600))return toast('Длительность: от 0,5 до 600 секунд');
+ if(C.gwave===4||C.gwave===10)pick('sine');setAll({gen:1});let at=performance.now(),[a,b]=r;
+ sweep={a,b,f:a,t:setInterval(()=>{
+ if(!live())return stopSweep();let p=(performance.now()-at)/1000/T,loop=segv('swLoop'),q=p%1;if(!loop&&p>=1){setAll({gfreq:b});return stopSweep()}
+ if(loop===2&&Math.floor(p)%2)q=1-q;sweep.f=Math.round(segv('swLog')?a*(b/a)**q:a+(b-a)*q);if(sweep.f!==C.gfreq)setAll({gfreq:sweep.f})},60)}
+}
+function tone(d,f){ // амплитуда гармоники f в кадре, В
+ let v=d.v,n=v.length,m=0,re=0,im=0,sw=0,w=2*pi*f/d.m.Rate;for(let x of v)m+=x/n;
+ for(let i=0;i<n;i++){let h=.5-.5*Math.cos(2*pi*i/(n-1)),x=(v[i]-m)*h;re+=x*Math.cos(w*i);im-=x*Math.sin(w*i);sw+=h}return [2*Math.hypot(re,im)/sw,Math.atan2(im,re)]}
+async function runBode(){
+ let r=limits(5);if(!r)return;let [a,b]=r,n=Math.max(2,Math.round(Math.log10(b/a)*segv('boN'))+1);if(!await needMode('frames'))return;
+ let was={...C},me=bode={a,b,n,run:true,p:[]};
+ pick('sine');bode.run=true;setAll({gen:1});let keep=probe;probe=false;fitScope();await sleep(400);
+ try{for(let i=0;i<n&&me.run;i++){
+ let f=Math.round(a*(b/a)**(i/(n-1))),td=0;if(me.p.at(-1)?.[0]===f)continue;while(td<18&&TDIV[td]*4e-8*f<6)td++;
+ setAll({gfreq:f,tdiv:td});let ok=await wait(()=>S.Ctl.gfreq===f&&S.Ctl.tdiv===td,2500),from=S.Frames,lim=TDIV[td]*4e-8*3000+3000;
+ // Первый кадр мог начаться на прежней частоте.
+ ok=ok&&await wait(()=>S.Frames>=from+2,lim);if(!ok)throw Error('Нет кадров на '+Hz(f));
+ let clip=latest.raw.some(x=>x===0||x===255);me.p.push([f,20*Math.log10(Math.max(1e-5,tone(latest,f)[0]/(C.gamp/20))),clip])
+ }}catch(e){toast(e.message)}
+ me.run=false;probe=keep;if(live())setAll({tdiv:was.tdiv,vdiv:was.vdiv,off:was.off,lvl:was.lvl,pos:was.pos,mode:was.mode,edge:was.edge,dc:was.dc,gfreq:was.gfreq})
+}
+const curve=()=>bode?bode.p.map(([f,g])=>[f,g-(refCurve?refAt(f):0)]):[];
+function refAt(f){let r=refCurve;if(f<=r[0][0])return r[0][1];for(let i=1;i<r.length;i++)if(f<=r[i][0]){let [x,y]=r[i-1],[u,v]=r[i];return y+(v-y)*Math.log(f/x)/Math.log(u/x)}return r.at(-1)[1]}
+function cuts(c){let k=0;c.forEach((p,i)=>{if(p[1]>c[k][1])k=i});let lim=c[k][1]-3,o=[],x=(p,q)=>p[0]*(q[0]/p[0])**((lim-p[1])/(q[1]-p[1]));
+ for(let i=k;i>0;i--)if(c[i-1][1]<lim){o.push(x(c[i],c[i-1]));break}for(let i=k;i<c.length-1;i++)if(c[i+1][1]<lim){o.push(x(c[i],c[i+1]));break}return o}
+$('swGo').onclick=()=>{if(!live())return;if(sweep||bode?.run)return stopSweep();gm==='sweep'?startSweep():runBode()};
+$('boRef').onclick=()=>{if(refCurve){refCurve=null;return}if(bode?.p.length>1)refCurve=bode.p.map(p=>p.slice(0,2));else toast('Сначала снимите кривую напрямую, без схемы')};
+$('boCsv').onclick=()=>{let c=curve();if(!c.length)return toast('Сначала снимите АЧХ');download(new Blob(['frequency_hz,gain_db\n',c.map(([f,g])=>f+','+g.toFixed(3)).join('\n')],{type:'text/csv'}),'bode.csv')};
+// ---------- панель
+$('cards').innerHTML=SH.map(s=>{let t=table(s.id),d='';for(let i=0;i<=100;i++)d+=(i?'L':'M')+(i*.7+2).toFixed(1)+' '+(23-20*(s.id==='dc'?.5:t[(i*8)%400])).toFixed(1);return '<button data-id="'+s.id+'"><svg viewBox="0 0 74 26" preserveAspectRatio="none"><path d="'+d+'" vector-effect="non-scaling-stroke"/></svg>'+s.n+'</button>'}).join('');
+for(let b of $('cards').children)b.onclick=()=>pick(b.dataset.id);
+$('gPower').onclick=()=>{if(!live())return;if(C.gen)stopSweep();set('gen',C.gen?0:1)};
+const R=50000,round3=f=>{let k=10**Math.max(0,Math.floor(Math.log10(f))-1);return Math.round(f/k)*k};
+$('gFreqR').oninput=e=>{stopSweep();set('gfreq',clamp(round3(R**(e.target.value/1000)),1,R));refit()};
+$('gFreq').onchange=e=>{let f=Math.round(pf(e.target.value));if(f>0){stopSweep();set('gfreq',f);refit()}else toast('Частота: например 440, 1.5k, 20k');e.target.blur()};$('gFreq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};$('gFreq').onfocus=e=>e.target.select();
+for(let b of $('gfFreq').querySelectorAll('[data-m]'))b.onclick=()=>{stopSweep();set('gfreq',Math.round(C.gfreq*b.dataset.m));refit()};
+// Прибор сам прижимает середину, чтобы сигнал поместился в 0–3,1 В: повторяем это сразу.
+function level(a,o){a=clamp(Math.round(a),1,30);o=clamp(Math.round(o),Math.ceil(a/2),Math.floor((31-a/2)+1e-9));if(gm==='uart'){uLv=[a,o];if(C.gwave===10)setAll({gamp:a,goff:o})}else setAll({gamp:a,goff:o});refit()}
+const lv=()=>gm==='uart'?uLv:[C?.gamp||20,C?.goff||15];
+$('gAmp').oninput=e=>level(+e.target.value,lv()[1]);$('gOff').oninput=e=>level(lv()[0],+e.target.value);$('gDc').oninput=e=>{set('gdc',+e.target.value);refit()};
+for(let b of $('gfLevel').querySelectorAll('[data-lv]'))b.onclick=()=>{if(live()){let [a,o]=b.dataset.lv.split(',');level(+a,+o)}};
+$('gShape').oninput=e=>{let id=current().id;P[id]=+e.target.value;if(id==='square'){set('gduty',P[id]);refit()}else pick(id)};
+const GT={wave:'Тяните верх и низ сигнала прямо на графике',uart:'Текст или байты выходят с генератора как из порта TX',sweep:'Частота плавно идёт по диапазону',bode:'Выход → ваша схема → щуп. Studio сама пройдёт по частотам'};
+function gmode(m){gm=m;seg('gmodes',m);tx('gtip',GT[m]);let w=m==='wave',u=m==='uart',s=!w&&!u;
+ $('gallery').hidden=!w;$('uartBox').hidden=$('gfUart').hidden=!u;$('sweepNote').hidden=$('gfSweep').hidden=!s;$('gfFreq').hidden=!w;$('gfLevel').hidden=false;$('gProbe').hidden=s;
+ document.querySelectorAll('.swOnly').forEach(e=>e.hidden=m!=='sweep');document.querySelectorAll('.boOnly').forEach(e=>e.hidden=m!=='bode');tx('swTitle',m==='bode'?'Что измеряем':'Диапазон');
+ document.querySelector('.presets').hidden=!w;if(probe)setProbe(true)}
+for(let b of $('gmodes').children)b.onclick=()=>gmode(b.dataset.value);
+function go(p){let was=page;page=p;for(let [id,k] of [['pageScope','scope'],['pageGen','gen']]){$(id).hidden=k!==p;$(id).style.setProperty('--from',p==='gen'?'18px':'-18px')}
+ document.body.classList.toggle('gen',p==='gen');seg('tabs',p);$('pill').style.transform='translateX('+($('tabs').querySelector('.on').offsetLeft-3)+'px)';if(p==='scope'&&was==='gen'&&S.Mode==='log')toast('Сейчас включён логгер: так щуп читает UART');dirty=true}
+for(let b of $('tabs').querySelectorAll('button'))b.onclick=()=>go(b.dataset.value);
+// ---------- пресеты
+const STOCK=[{n:'Меандр 1 кГц · 0–3 В',s:'square',f:1000,a:30,o:15,p:50},{n:'Синус 1 кГц · 2 В',s:'sine',f:1000,a:20,o:15},{n:'Ля 440 Гц',s:'sine',f:440,a:10,o:10},{n:'Сеть 50 Гц',s:'sine',f:50,a:30,o:15},{n:'ШИМ 20 кГц · 25 %',s:'square',f:20000,a:30,o:15,p:25},{n:'Серво · центр',s:'servo',f:50,a:30,o:15,p:1500}];
+async function presetApi(body=''){let r=await fetch('presets',{method:'POST',body});if(!r.ok)throw Error((await r.text()).trim());return r.json()}
+async function loadPresets(){try{let l=await presetApi();mine=l.filter(p=>p&&typeof p.n==='string'&&byId[p.s])}catch{}chips()}
+function chips(){$('chips').replaceChildren(...[...mine,...STOCK].map(p=>{let b=document.createElement('button');b.append(p.n);b.onclick=()=>usePreset(p);if(mine.includes(p)){b.className='mine';let x=document.createElement('i');x.textContent='✕';x.title='Удалить пресет';x.onclick=e=>{e.stopPropagation();mine=mine.filter(q=>q!==p);chips();presetApi(JSON.stringify(mine)).catch(e=>toast(e.message))};b.append(x)}return b}))}
+function usePreset(p){if(!live())return;if(p.p!==undefined)P[p.s]=p.p;if(p.t)drawn=Float32Array.from(p.t.match(/.../g),x=>parseInt(x,16)/4095);
+ waveLv=null;if(p.s==='square'&&p.p)setAll({gduty:p.p});setAll({gfreq:p.f,gamp:p.a,goff:p.o});if(p.dc!==undefined)setAll({gdc:p.dc});pick(p.s)}
+$('gSave').onclick=()=>{if(!live())return;let c=current();if(!byId[c.id])return toast('Сначала выберите форму');if(mine.length>=24)return toast('Уже 24 пресета, удалите лишний');
+ let p={n:byId[c.id].n+(c.id==='dc'?' '+V(C.gdc/10):' '+Hz(C.gfreq)+' · '+V(C.gamp/10)),s:c.id,f:C.gfreq,a:C.gamp,o:C.goff,dc:C.gdc,p:c.id==='square'?C.gduty:c.p};if(c.id==='draw')p.t=Array.from(c.t,v=>hex(Math.round(clamp(v,0,1)*4095),3)).join('');
+ mine.unshift(p);chips();presetApi(JSON.stringify(mine)).then(()=>toast('Пресет сохранён'),e=>toast(e.message))};
+// ---------- рисунок
+$('dSmooth').onclick=()=>{let t=drawn.slice();for(let i=0;i<400;i++){let s=0;for(let k=-6;k<=6;k++)s+=t[(i+k+400)%400];drawn[i]=s/13}pick('draw')};
+$('dClear').onclick=()=>{drawn.fill(.5);pick('draw')};
+$('dGrab').onclick=()=>{
+ let d=data;if(!d)return toast('Нет сигнала на осциллографе');let [l,h]=region(d),v=d.v;
+ if(!sel){let lo=Infinity,hi=-Infinity;for(let i=l;i<h;i++){lo=Math.min(lo,v[i]);hi=Math.max(hi,v[i])}let m=(lo+hi)/2,b=(hi-lo)*.1,arm=false,x=[];for(let i=l;i<h;i++){if(v[i]<m-b)arm=true;else if(arm&&v[i]>=m){x.push(i);arm=false}}if(x.length>1){l=x[0];h=x.at(-1)}}
+ let n=h-l,t=[];if(n<8)return toast('Слишком короткий участок');for(let i=0;i<400;i++)t.push(v[l+Math.floor(i*n/400)]);let lo=Math.min(...t),hi=Math.max(...t),pp=hi-lo;
+ if(!(pp>.02))return toast('Сигнал слишком мал');drawn=Float32Array.from(t,x=>(x-lo)/pp);let a=clamp(Math.round(pp*10),1,30);
+ waveLv=null;setAll({gfreq:clamp(Math.round(d.m.Rate/n),1,R)});level(a,(hi+lo)*5);pick('draw');toast(pp>3.05?'Скопировано с уменьшением до 3 В':'Сигнал скопирован в генератор')};
+// ---------- график
+let G=null,gd=null,match=null,gLast=0;
+function probeMatch(t){ // фаза и усиление принятого сигнала относительно заданного
+ if(!probe||!latest?.frame||S.Mode==='log'||!C||C.gwave===10||!t)return null;if(match?.d===latest&&match.f===C.gfreq&&match.w===C.gwave)return match;
+ let d=latest,f=C.gfreq,mean=d.v.reduce((a,b)=>a+b,0)/d.v.length,o={d,f,w:C.gwave,mean};match=o;
+ if(C.gwave===4)return o;let per=d.v.length*f/d.m.Rate;if(per<2.2||d.m.Rate/f<8)return Object.assign(o,{bad:true});
+ // Кадр складывается в один период и сдвигается до лучшего совпадения с заданной формой.
+ let q=new Float32Array(400),k=new Uint16Array(400),mt=0,vt=0;for(let i=0;i<d.v.length;i++){let b=Math.floor(i*f/d.m.Rate%1*400);q[b]+=d.v[i];k[b]++}
+ for(let i=0,last=mean;i<400;i++){if(k[i])last=q[i]/k[i];q[i]=last;mt+=t[i]/400}for(let x of t)vt+=(x-mt)**2;
+ let best=-Infinity,at=0;for(let s=0;s<400;s++){let c=0;for(let i=0;i<400;i+=2)c+=(t[i]-mt)*q[(i+s)%400];if(c>best){best=c;at=s}}
+ o.gain=best*2/(vt||1)/(C.gamp/10);o.i0=at/400*d.m.Rate/f;return o}
+function glow(g,c,w=2,b=14){g.strokeStyle=c;g.lineWidth=w;g.shadowColor=c;g.shadowBlur=b;g.lineJoin='round'}
+function frame(r,ys,label,xs){let {g,L,T:top,W,H}=r;g.font='11px Consolas, monospace';g.textBaseline='middle';g.textAlign='right';for(let [y,s] of ys){g.fillStyle='#2a2d45';g.fillRect(L,Math.round(y),W,1);if(s){g.fillStyle='#8f8bb0';g.fillText(s,L-10,y)}}
+ g.textAlign='center';for(let [x,s] of xs){g.fillStyle='#24263c';g.fillRect(Math.round(x),top,1,H);if(s){g.fillStyle='#8f8bb0';g.fillText(s,x,top+H+18)}}}
+function drawGen(now){
+ if(now-gLast<33)return;gLast=now;let r=G=area($('gcan')),{g,w,h,L,T:top,W,H}=r;g.clearRect(0,0,w,h);let c=current();
+ r.y=v=>top+H*(3.3-v)/3.5;r.v=y=>3.3-(y-top)/H*3.5;let volts=[0,.5,1,1.5,2,2.5,3].map(v=>[r.y(v),H<170&&v%1?'':num(v)+' В']);
+ if(gm==='wave')drawWave(r,c,volts);else if(gm==='uart')drawUart(r,volts,now);else drawSweep(r);
+ paintGen(c)}
+function drawWave(r,c,volts){
+ let {g,L,T:top,W,H}=r,on=C?.gen&&live(),dc=c.id==='dc',lo=dc?C.gdc/10:lv()[1]/10-lv()[0]/20,hi=dc?lo:lo+lv()[0]/10,f=C?.gfreq||1000,span=2/f;
+ frame(r,volts,'',Array.from({length:9},(_,i)=>[L+W*i/8,i%2?'':T(span*i/8)]));r.hi=r.y(hi);r.lo=r.y(lo);r.c=c;let t=c.t;
+ if(!t){g.fillStyle='#8f8bb0';g.font='14px -apple-system,sans-serif';g.textAlign='center';g.fillText(c.id==='uart'?'Выход занят UART. Выберите форму ниже.':'Играет форма, загруженная раньше. Выберите форму ниже.',L+W/2,top+H/2)}
+ else{let col=on?'#b897ff':'#5d5878',path=()=>{g.beginPath();for(let i=0;i<=800;i++){let y=r.y(lo+(hi-lo)*t[i%400]);i?g.lineTo(L+W*i/800,y):g.moveTo(L,y)}};
+ g.save();path();g.lineTo(L+W,r.y(0));g.lineTo(L,r.y(0));let k=g.createLinearGradient(0,r.y(hi),0,r.y(0));k.addColorStop(0,on?'#a98bff30':'#5d587818');k.addColorStop(1,'#a98bff00');g.fillStyle=k;g.fill();glow(g,col,2.2,on?16:0);path();g.stroke();g.restore();
+ let m=probeMatch(t);if(m&&!m.bad){g.save();g.beginPath();g.rect(L,top,W,H);g.clip();glow(g,'#55e3c3',1.5,6);g.beginPath();let v=m.d.v,n=Math.round(W);for(let x=0;x<=n;x++){let i=dc?Math.floor(x/n*(v.length-1)):Math.round(m.i0+x/n*2*m.d.m.Rate/f);if(i>=v.length)break;let y=r.y(v[i]);x?g.lineTo(L+x,y):g.moveTo(L,y)}g.stroke();g.restore()}
+ }
+ if(!dc&&t){g.setLineDash([3,5]);g.strokeStyle='#c3a2ff66';g.lineWidth=1;for(let y of [r.hi,r.lo]){g.beginPath();g.moveTo(L,y);g.lineTo(L+W,y);g.stroke()}g.setLineDash([])}
+ if(t){flag(g,L+W+1,r.hi,'#c3a2ff',-1,dc?'=':'▲');if(!dc)flag(g,L+W+1,r.lo,'#c3a2ff',-1,'▼')}
+}
+let bitsShown=null;
+function drawUart(r,volts,now){
+ let {g,L,T:top,W,H}=r,b=compose()||[],part=b.slice(0,W>760?10:7),nb=frameBits(),inv=C?.uinv,[a,o]=uLv,V1=o/10+a/20,V0=o/10-a/20,y=v=>r.y((v?1:0)^(inv?1:0)?V1:V0),n=part.length*nb+4,dx=W/n,D=C?.ubits||8,x=L+2*dx,on=C?.utx;
+ frame(r,volts,'',[]);g.save();
+ part.forEach((c,i)=>{let X=L+(2+i*nb)*dx;g.fillStyle=i%2?'#a98bff0c':'#a98bff18';g.fillRect(X,top,nb*dx,H);g.fillStyle='#ffb86a22';g.fillRect(X,top,dx,H);if(C?.upar){g.fillStyle='#7db4ff22';g.fillRect(X+(1+D)*dx,top,dx,H)}
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e6dcff';g.font='600 14px Consolas, monospace';let s=c===10?'LF':c===13?'CR':c===32?'␣':c>32&&c<127?String.fromCharCode(c):'·';g.fillText(s,X+nb*dx/2,top+H+12);g.fillStyle='#8f8bb0';g.font='11px Consolas, monospace';g.fillText(hex(c,2).toUpperCase(),X+nb*dx/2,top+H+26)});
+ glow(g,on?'#d2bcff':'#b897ff',2.2,on?22:12);g.beginPath();g.moveTo(L,y(1));let last=1,to=v=>{if(v!==last){g.lineTo(x,y(last));g.lineTo(x,y(v));last=v}x+=dx;g.lineTo(x,y(v))};
+ for(let c of part){let odd=0;to(0);for(let k=0;k<D;k++){let v=c>>k&1;odd^=v;to(v)}if(C?.upar)to(C.upar===1?odd:1-odd);for(let k=0;k<(C?.ustop||1);k++)to(1)}g.lineTo(L+W,y(1));g.stroke();
+ if(on){let ms=b.length*nb/C.ubaud*1000,p=C.urep?((now-txFrom)%(ms+C.urep))/ms:(now-txFrom)/ms,X=L+2*dx+p*b.length*nb*dx;if(p<=1&&X<L+W){glow(g,'#fff',1.5,14);g.beginPath();g.moveTo(X,top);g.lineTo(X,top+H);g.stroke()}}
+ g.restore();if(b.length>part.length){g.fillStyle='#8f8bb0';g.textAlign='right';g.font='12px -apple-system,sans-serif';g.fillText('ещё '+(b.length-part.length)+' байт →',L+W,top+8)}
+ if(probe&&C?.utx&&C.urep&&now-echoAt>700){echoAt=now;let ms=b.length*nb/C.ubaud*1000,q=readEcho(Math.min(8,(2*(ms+C.urep)+120)/1000)).join();echoed=q.includes(b.join())?'✓ принимает сообщение целиком':q?'✗ принято с ошибками':'ничего не принято'}
+}
+const niceF=[1,2,5,10,20,50,100,200,500,1e3,2e3,5e3,1e4,2e4,5e4];
+function drawSweep(r){
+ let {g,L,T:top,W,H}=r,bo=gm==='bode',a=pf($('swA').value)||20,b=pf($('swB').value)||20000;if(bo&&bode){a=bode.a;b=bode.b}if(sweep){a=sweep.a;b=sweep.b}if(!(b>a))b=a*10;
+ let lg=bo||segv('swLog'),X=f=>L+W*(lg?Math.log(f/a)/Math.log(b/a):(f-a)/(b-a));
+ let xs=(lg?niceF:Array.from({length:9},(_,i)=>a+(b-a)*i/8)).filter(f=>f>=a*.999&&f<=b*1.001).map(f=>[X(f),eng(f,'Гц',3)]);if(lg&&xs.length>9&&W<800)xs=xs.map(([x,s],i)=>[x,i%2?'':s]);
+ g.save();
+ if(!bo){frame(r,[],'',xs);let y0=top+H*.55,A=H*.3,q=sweep?(X(sweep.f)-L)/W:-1;for(let pass of [0,1]){glow(g,pass?'#c9afff':'#5d5390',pass?2.2:1.3,pass?16:0);g.save();g.beginPath();g.rect(L,top,pass?Math.max(0,W*q):W,H);g.clip();g.beginPath();for(let i=0;i<=W;i++){let u=i/W,ph=2*pi*(2*u+13*u*u*u);i?g.lineTo(L+i,y0-A*Math.sin(ph)):g.moveTo(L,y0)}g.stroke();g.restore()}
+ if(sweep){glow(g,'#fff',1.5,18);let x=L+W*q;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+H);g.stroke();g.shadowBlur=0;g.font='600 22px Consolas, monospace';g.fillStyle='#efe8ff';g.textBaseline='middle';g.textAlign=q>.7?'right':'left';g.fillText(Hz(sweep.f),x+(q>.7?-12:12),top+16)}}
+ else{let c=curve(),mn=Math.min(-20,...c.map(p=>p[1])),lo=Math.max(-80,Math.floor(mn/10)*10),hi=10,Y=v=>top+H*(hi-Math.max(v,lo))/(hi-lo),st=hi-lo>50?20:10,ys=[];for(let v=hi;v>=lo;v-=st)ys.push([Y(v),v+' дБ']);frame(r,ys,'',xs);
+ g.strokeStyle='#55e3c344';g.setLineDash([4,5]);g.beginPath();g.moveTo(L,Y(0));g.lineTo(L+W,Y(0));g.stroke();g.setLineDash([]);
+ if(c.length){glow(g,'#b897ff',2.4,16);g.beginPath();c.forEach(([f,v],i)=>i?g.lineTo(X(f),Y(v)):g.moveTo(X(f),Y(v)));g.stroke();g.shadowBlur=8;g.fillStyle='#efe8ff';for(let [f,v] of c){g.beginPath();g.arc(X(f),Y(v),2.4,0,2*pi);g.fill()}g.shadowBlur=0;
+ if(!bode.run)for(let f of cuts(c)){g.strokeStyle='#ffb86a';g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(X(f),top);g.lineTo(X(f),top+H);g.stroke();g.setLineDash([]);g.fillStyle='#ffb86a';g.font='600 12px Consolas, monospace';let e=X(f)>L+W-130;g.textAlign=e?'right':'left';g.fillText('−3 дБ '+Hz(+f.toPrecision(3)),X(f)+(e?-7:7),top+12)}}
+ else{g.fillStyle='#8f8bb0';g.font='14px -apple-system,sans-serif';g.textAlign='center';g.fillText('Подключите: выход генератора → схема → щуп, и нажмите «Измерить»',L+W/2,top+H*.62)}
+ if(gd&&c.length){let k=c.reduce((p,q)=>Math.abs(X(q[0])-gd)<Math.abs(X(p[0])-gd)?q:p);tx('gState',Hz(k[0])+'  ·  '+num(k[1],3)+' дБ')}}
+ g.restore()}
+function slide(id,v){let e=$(id);if(!e.matches(':active'))e.value=v;e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%')}
+function paintGen(c){
+ let on=live(),ok=on&&!C.busy,u=gm==='uart',sw=gm==='sweep'||gm==='bode',run=!!sweep||!!bode?.run,s=byId[c.id];
+ for(let id of ['gfLevel','gfShape','gfUart','gfFreq'])$(id).disabled=!ok||(id!=='gfUart'&&!!bode?.run);$('gfSweep').disabled=!ok;$('gPower').disabled=!ok;$('usend').disabled=!ok||sending;$('gProbe').disabled=$('gScope').disabled=$('gSave').disabled=!ok;
+ $('gPower').classList.toggle('on',!!(on&&C.gen));tx2($('gPower').lastChild,on&&C.gen?'Выход включён':'Выход выключен');
+ let note=!S.Running?'Включите Open Firmware, подключите USB и нажмите «Старт». Без прибора подойдёт источник «Демо».':on&&!arbOK()?'В приборе старая Open Firmware: работают девять основных форм. Для UART TX и остальных форм обновите прошивку.':S.Running&&S.Connected&&!S.Ctl?'Эта Open Firmware не принимает команды. Обновите прошивку.':'';$('gnote').hidden=!note;tx('gnote',note);
+ for(let b of $('cards').children){b.classList.toggle('on',on&&b.dataset.id===c.id);b.disabled=!ok||!arbOK()&&byId[b.dataset.id].nat===undefined}
+ $('drawbar').hidden=!(gm==='wave'&&on&&c.id==='draw');
+ let dc=c.id==='dc'&&!u,[a,o]=lv();$('rowAmp').hidden=$('rowOff').hidden=dc;$('rowDc').hidden=!dc;$('gfLevel').querySelector('.quick').hidden=dc;
+ slide('gAmp',a);slide('gOff',o);slide('gDc',C?.gdc||0);tx('gAmpT',V(a/10));tx('gOffT',V(o/10));tx('gDcT',V((C?.gdc||0)/10));tx('gRange',dc?'':num(o/10-a/20)+' … '+num(o/10+a/20)+' В');
+ let f=C?.gfreq||1000;slide('gFreqR',Math.log(f)/Math.log(R)*1000);if(document.activeElement!==$('gFreq')){let v=f>=1000?num(f/1000,5)+' k':String(f);if($('gFreq').value!==v)$('gFreq').value=v}$('gfFreq').classList.toggle('off',dc);
+ let p=gm==='wave'&&s?.p;$('gfShape').hidden=!p;if(p){let v=c.id==='square'?C?.gduty||50:P[c.id];tx('gShapeN',p[0]);tx('gShapeT',p[4](v));let e=$('gShape');if(e.dataset.for!==c.id){e.dataset.for=c.id;e.min=p[1];e.max=p[2];e.step=p[5]||1}slide('gShape',v)}
+ tx('gOut',!on?'—':!C.gen?'выключен, 0 В':genText()+(C.gwave===4||C.gwave===10?'':' · '+V(C.gamp/10)));tx('tabLive',on&&C.gen?(run?'≈ ':'')+(C.gwave===10?'TX':C.gwave===4?'DC':eng(C.gfreq,'Гц',3)):'');
+ let m=gm==='wave'&&C?probeMatch(c.t):null;$('gInBox').hidden=!(probe&&on&&(m||u));
+ if(u)tx('gIn',S.Mode!=='log'?'включаю приём…':C?.utx&&C.urep?echoed||'слушаю…':'слушаю');else if(m)tx('gIn',m.bad?'подберите масштаб':C.gwave===4?V(m.mean):$('m0').textContent+' · '+$('m1').textContent+(c.id==='noise'&&m.gain>.03?'':m.gain>.9&&m.gain<1.1?' · ✓ совпадает':m.gain<.03?' · нет сигнала':' · уровень '+num(m.gain*100,3)+' %'));
+ if(!(gm==='bode'&&gd))tx('gState','');
+ if(u&&C){let b=compose(),n=b?.length||0;tx('ucount',b?n+' байт'+(n>256?' · '+Math.ceil(n/256)+' пакета':''):'неверный HEX');$('ucount').classList.toggle('bad',!b);tx('uTime',n?'сообщение '+T(+(n*frameBits()/C.ubaud).toPrecision(3)):'');
+ let rep=C.utx&&C.urep;tx('usend',rep?'Остановить':sending?'Передаю…':'Отправить');$('usend').classList.toggle('busy',!!rep);
+ for(let q of document.querySelectorAll('#gfUart [data-u]'))for(let x of q.children)x.classList.toggle('on',+x.dataset.value===C[q.dataset.u]);if(document.activeElement!==$('ubaud'))$('ubaud').value=C.ubaud;if(document.activeElement!==$('urep'))$('urep').value=C.urep}
+ if(sw){tx('swGo',run?'Остановить':gm==='bode'?'Измерить':'Запустить');$('swGo').classList.toggle('busy',run);tx('boRef',refCurve?'Снять эталон':'Как эталон');$('boRef').classList.toggle('on',!!refCurve);
+ let k=curve();tx('sweepCap',gm==='sweep'?'Свип':'Результат');tx('sweepText',gm==='sweep'?'Форма берётся из раздела «Сигнал», сейчас: '+(on?nameOf():'—')+'. Чтобы увидеть изменение частоты, откройте осциллограф: свип продолжит работать.':bode?.run?'Измерено '+bode.p.length+' из '+bode.n+' точек…':k.length>1?(cuts(k).length?'Срез по −3 дБ: '+cuts(k).map(f=>Hz(+f.toPrecision(3))).join(' и ')+'. ':'В этом диапазоне среза нет. ')+'Максимум '+num(Math.max(...k.map(p=>p[1])),3)+' дБ, минимум '+num(Math.min(...k.map(p=>p[1])),3)+' дБ.'+(bode.p.some(p=>p[2])?' Сигнал выходил за шкалу: уменьшите размах.':''):'Синус с текущим размахом проходит через схему, щуп измеряет уровень на каждой частоте. Чтобы убрать влияние щупа и генератора, сначала измерьте напрямую и нажмите «Как эталон».')}
+}
+function tx2(e,s){if(e.textContent!==s)e.textContent=s}
+{let c=$('gcan'),d=null,last=null,base=null;const hit=e=>{if(!G||gm!=='wave'||!live()||!G.c?.t)return null;let y=e.offsetY,x=e.offsetX,dc=G.c.id==='dc',dr=G.c.id==='draw';if((!dr||x>G.L+G.W-4)&&x>G.L){if(Math.abs(y-G.hi)<10)return dc?'dc':'hi';if(!dc&&Math.abs(y-G.lo)<10)return 'lo'}return dr&&x>=G.L&&x<=G.L+G.W?'draw':null};
+ const paint=e=>{let i=clamp((e.offsetX-G.L)/G.W,0,.99999)*800|0,v=clamp((G.lo-e.offsetY)/(G.lo-G.hi),0,1);if(!last)last=[i,v];let n=Math.max(1,Math.abs(i-last[0]));for(let k=0;k<=n;k++)drawn[(last[0]+Math.round((i-last[0])*k/n))%400]=last[1]+(v-last[1])*k/n;last=[i,v];known[C.garb]={id:'draw',t:drawn.slice()}};
+ c.onpointerdown=e=>{d=hit(e);if(!d||e.button)return d=null;let [a,o]=lv();base=[o-a/2,o+a/2];c.setPointerCapture(e.pointerId);last=null;if(d==='draw')paint(e)};
+ c.onpointermove=e=>{gd=e.offsetX;if(!d){let k=hit(e);c.style.cursor=k==='draw'?'crosshair':k?'ns-resize':'';return}if(!C)return;let v=Math.round(clamp(G.v(e.offsetY),0,3.1)*10),[lo,hi]=base;
+ if(d==='draw')return paint(e);if(d==='dc')return set('gdc',v);if(d==='hi'){v=clamp(v,lo+1,lo+30);level(v-lo,(v+lo)/2)}else{v=clamp(v,hi-30,hi-1);level(hi-v,(hi+v)/2)}};
+ c.onpointerup=c.onpointercancel=()=>{if(d==='draw')pick('draw');d=null};c.onpointerleave=()=>gd=null}
+new ResizeObserver(()=>go(page)).observe($('tabs'));
+
+setMode('frames');setView('time');setTool('select');gmode('wave');go('scope');loadPresets();requestAnimationFrame(render);poll()
 </script></body></html>

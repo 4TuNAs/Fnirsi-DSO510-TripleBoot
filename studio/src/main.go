@@ -5,10 +5,10 @@ import (
 	_ "embed"
 	"encoding/json"
 	"io"
-	"math"
 	"net"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 )
@@ -17,9 +17,9 @@ import (
 var page string
 
 type Request struct {
-	Action, Port, Mode string
-	Rate               int
-	reply              chan State
+	Action, Port, Mode, Cmd string
+	Rate                    int
+	reply                   chan State
 }
 type State struct {
 	Ports                                                   []string
@@ -29,6 +29,7 @@ type State struct {
 	Size                                                    int64
 	Rate                                                    int
 	Blocks                                                  []Block
+	Ctl                                                     map[string]int
 }
 type Engine struct {
 	State
@@ -41,7 +42,8 @@ type Engine struct {
 	retry, since, lastScan time.Time
 	ready                  bool
 	demoNext               time.Time
-	demoT                  float64
+	ctl                    bool
+	gen                    demoGen
 }
 
 func (e *Engine) scan() { e.Ports, e.Auto = ports(); e.lastScan = time.Now() }
@@ -108,6 +110,8 @@ func (e *Engine) reset() {
 	e.dec = decoder{}
 	e.Last = ""
 	e.FW = ""
+	e.Ctl = nil
+	e.ctl = false
 	e.Error = ""
 }
 func (e *Engine) request(q Request) {
@@ -134,7 +138,8 @@ func (e *Engine) request(q Request) {
 			e.FW = "DEMO"
 			e.Hint = "Демо"
 			e.demoNext = time.Now()
-			e.demoT = 0
+			e.Ctl = demoScope()
+			e.gen = demoGen{}
 		}
 	case "stop":
 		e.stop()
@@ -147,6 +152,17 @@ func (e *Engine) request(q Request) {
 	case "folder":
 		if os.MkdirAll(outputDir(), 0755) == nil {
 			folder(outputDir())
+		}
+	case "ctl":
+		if !e.Running || e.Ctl == nil {
+			return
+		}
+		for _, l := range ctlLines(q.Cmd) {
+			if e.wanted == "demo" {
+				e.demoCtl(l)
+			} else if !e.send(l) {
+				return
+			}
 		}
 	case "info":
 		if e.ready {
@@ -195,6 +211,9 @@ func (e *Engine) packet(t byte, p []byte) {
 			if k == "fw" {
 				fw = v
 			}
+			if k == "ctl" {
+				e.ctl = v == "1"
+			}
 			if k == "mode" {
 				mode = v
 			}
@@ -209,6 +228,9 @@ func (e *Engine) packet(t byte, p []byte) {
 			e.Hint = "Подключено"
 			e.Error = ""
 			e.send(command(e.Mode, e.Rate))
+			if e.ctl && e.Mode != "single" {
+				e.send("STATE?")
+			}
 		} else if mode == "idle" && e.Mode == "log" && e.m.Rate > 0 {
 			e.stop()
 			e.Hint = "Лог остановлен прибором"
@@ -264,40 +286,17 @@ func (e *Engine) packet(t byte, p []byte) {
 		}
 	case 6:
 		e.Last = string(p)
+	case 8:
+		if c := parseCtl(p); c != nil {
+			e.Ctl = c
+		}
 	case 7:
+		if strings.HasPrefix(string(p), "ctl") {
+			e.Last = string(p)
+			return
+		}
 		e.stop()
 		e.Error = string(p)
-	}
-}
-func (e *Engine) demo() {
-	if time.Now().Before(e.demoNext) {
-		return
-	}
-	frame := e.Mode != "log"
-	rate := e.Rate
-	n := rate / 40
-	idx := 0
-	start := e.next
-	if frame {
-		rate = 500000
-		n = 4096
-		idx = 2048
-		start = -2048
-		e.Frames++
-	}
-	m := Meta{Rate: rate, Vdiv: 500, DC: 1, Zero: 128, Level: 128, Trig: 1, Idx: idx}
-	b := make([]byte, n)
-	hz := math.Min(1000, float64(rate)/20)
-	for i := range b {
-		x := 2 * math.Pi * float64(start+int64(i)) * hz / float64(rate)
-		b[i] = byte(math.Round(128 + 72*math.Sin(x) + 12*math.Sin(3*x) + 2*math.Sin(17*x+e.demoT)))
-	}
-	e.demoT += .14
-	e.add(Block{m, start, b, frame})
-	e.next += int64(n)
-	e.demoNext = e.demoNext.Add(25 * time.Millisecond)
-	if time.Since(e.demoNext) > time.Second {
-		e.demoNext = time.Now()
 	}
 }
 func (e *Engine) tick(buf []byte) {
@@ -412,7 +411,7 @@ func main() {
 			io.WriteString(w, page)
 			return
 		}
-		if r.Method != "POST" || r.Header.Get("Origin") != origin || (r.URL.Path != "/"+key+"/control" && r.URL.Path != "/"+key+"/save") {
+		if r.Method != "POST" || r.Header.Get("Origin") != origin || !slices.Contains([]string{"/" + key + "/control", "/" + key + "/save", "/" + key + "/presets"}, r.URL.Path) {
 			http.NotFound(w, r)
 			return
 		}
@@ -424,8 +423,21 @@ func main() {
 			}
 			return
 		}
+		if r.URL.Path == "/"+key+"/presets" {
+			b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256<<10))
+			if err == nil {
+				b, err = presets(presetFile(), b)
+			}
+			if err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.Write(b)
+			return
+		}
 		var q Request
-		if json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q) != nil {
+		if json.NewDecoder(io.LimitReader(r.Body, 16384)).Decode(&q) != nil {
 			http.Error(w, "bad request", 400)
 			return
 		}

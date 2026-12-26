@@ -38,7 +38,21 @@ Choose from the menu with the arrow keys or wheel, confirm with OK or RUN. To ch
 
 A standalone Go desktop companion for **Open Firmware**. It uses a local browser UI on loopback; Python and Qt are not needed. Supports live and single-frame capture, logging up to 500 kS/s (firmware protocol), FFT up to 65,536 points, four windows, Max Hold, voltage/time cursors, UART 8N1 decoding, reference overlay, trackpad pinch zoom, measurements on a selected fragment, one-click CSV + PNG saving and demo mode. Hardware input settings remain on the device. Do not use it with stock/APRE modes.
 
-Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The Windows ZIP is an older build without pinch zoom, fragment selection and one-click saving; run `studio/src/build.cmd` to get them. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
+Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The Windows ZIP is an older build without pinch zoom, fragment selection, one-click saving, scope control and the generator; run `studio/src/build.cmd` to get them. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
+
+### Scope control and signal generator
+
+With an Open Firmware built with `firmware/open-remote.patch`, Studio also controls the instrument. With the earlier Open Firmware it still shows and records the signal, but the controls are disabled.
+
+- **Oscilloscope:** AUTO, V/div, time/div, vertical and horizontal position, trigger level, edge and mode, AC/DC, ×1/×10. Drag the trace or the markers; changes made with the buttons on the scope appear in Studio.
+- **Generator:** 18 waveforms, including all 13 from the stock firmware, noise, ECG, servo pulses, a hand-drawn shape and a copy of the captured signal. 1 Hz to 50 kHz, 0 to 3.1 V. The probe signal can be overlaid on the requested one.
+- **UART TX:** sends text or hex bytes from the generator output at 300 to 921600 baud, with parity, stop bits, inversion and repeat. Up to 115200 baud Studio can read the message back through the probe and compare it.
+- **Sweep and frequency response:** linear or logarithmic sweep, and a Bode magnitude plot of a circuit between the generator and the probe with the −3 dB point.
+
+The output gives 3.1 V at most. Treat it as unprotected: connect it only to inputs, never to a powered output.
+
+![Generator with the probe signal overlaid, demo](docs/images/studio-generator.png)
+![UART transmitter, demo](docs/images/studio-uart-tx.png)
 
 ## DSO-510 Studio (macOS)
 
@@ -68,13 +82,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python3 check.py
+git -C upstream apply ../open-remote.patch
 python3 build.py ../inputs/dual.bin
 python3 test.py --preview
 make -C upstream/tests run
 sha256sum DSO510_103_APRE_OPEN.bin
 ```
 
-The expected SHA-256 for the previously built combined image is `244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9` (670632 bytes). The donor preparation script verifies the two input hashes and the resulting donor hash before writing anything. Build instructions in [Russian](firmware/README_RU.md). Requires Bash, make, GNU sed, a host C compiler and Python 3.
+The expected SHA-256 of the combined image is `04f7e94bab5e31b959e64c4e27659bcf963dff4c89735382805bd4a05dfa5c0e` (670632 bytes). `open-remote.patch` adds USB remote control, generator shape upload and the UART transmitter to Open Firmware; without it (and with the previous `build.py`) the build gives the earlier image, `244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9`. `flash.sh` accepts both. The donor preparation script verifies the two input hashes and the resulting donor hash before writing anything. Build instructions in [Russian](firmware/README_RU.md). Requires Bash, make, GNU sed, a host C compiler and Python 3.
 
 ### Updating the instrument
 
