@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 )
 
@@ -120,4 +121,30 @@ func TestFastLog(t *testing.T) {
 	defer f.Close()
 	n, _ := io.Copy(io.Discard, f)
 	t.Log("500k rows in", time.Since(tt), n, "bytes")
+}
+
+func TestSaveFile(t *testing.T) {
+	dir := t.TempDir()
+	name := "DSO510_20261226_150405.123_fragment.csv"
+	if err := saveFile(dir, name, strings.NewReader("ok")); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, name)); string(b) != "ok" {
+		t.Fatal("content", string(b))
+	}
+	if saveFile(dir, name, strings.NewReader("new")) == nil {
+		t.Fatal("overwrote a file")
+	}
+	for _, bad := range []string{"", "a.csv", "../DSO510_1.csv", "DSO510_/../x.csv", "DSO510_1.sh", "DSO510_1.csv\n"} {
+		if saveFile(dir, bad, strings.NewReader("x")) == nil {
+			t.Fatal("accepted", bad)
+		}
+	}
+	broken := "DSO510_broken.png"
+	if saveFile(dir, broken, iotest.ErrReader(io.ErrUnexpectedEOF)) == nil {
+		t.Fatal("no error")
+	}
+	if _, err := os.Stat(filepath.Join(dir, broken)); err == nil {
+		t.Fatal("left a partial file")
+	}
 }

@@ -36,9 +36,9 @@ Choose from the menu with the arrow keys or wheel, confirm with OK or RUN. To ch
 
 ![DSO-510 Studio running with a synthetic demo signal](docs/images/studio-demo.png)
 
-A standalone Go desktop companion for **Open Firmware**. It uses a local browser UI on loopback; Python and Qt are not needed. Supports live and single-frame capture, logging up to 500 kS/s (firmware protocol), FFT up to 65,536 points, four windows, Max Hold, voltage/time cursors, UART 8N1 decoding, reference overlay, CSV/PNG export and demo mode. Hardware input settings remain on the device. Do not use it with stock/APRE modes.
+A standalone Go desktop companion for **Open Firmware**. It uses a local browser UI on loopback; Python and Qt are not needed. Supports live and single-frame capture, logging up to 500 kS/s (firmware protocol), FFT up to 65,536 points, four windows, Max Hold, voltage/time cursors, UART 8N1 decoding, reference overlay, trackpad pinch zoom, measurements on a selected fragment, one-click CSV + PNG saving and demo mode. Hardware input settings remain on the device. Do not use it with stock/APRE modes.
 
-Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
+Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The Windows ZIP is an older build without pinch zoom, fragment selection and one-click saving; run `studio/src/build.cmd` to get them. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
 
 ## DSO-510 Studio (macOS)
 
