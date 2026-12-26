@@ -1,0 +1,1069 @@
+diff --git a/fw/app/main.c b/fw/app/main.c
+index ea5a61f..868a659 100644
+--- a/fw/app/main.c
++++ b/fw/app/main.c
+@@ -27,6 +27,7 @@
+ #include "ilv.h"
+ #include "settings.h"
+ #include "cfgfile.h"
++#include "remote.h"
+ 
+ #define REC_MAX (4 * 1200)
+ 
+@@ -70,12 +71,39 @@ static void draw_bars(void) { ui_draw_bars(&st, UNCAL()); if (toast_until) ui_to
+ 
+ static uint16_t gen_tab[GEN_N_MAX];      /* played by DMA: must stay static */
+ static gen_plan_t gen_pl;
++static remote_extra_t rx;
++static uint16_t tx_tab[UART_BITS_MAX];   /* played by DMA */
++static uint16_t tx_len;                  /* message bytes; 0 = nothing to send */
++static uint8_t tx_run;                   /* DMA is playing tx_tab */
++static uint32_t tx_end;
++
++static void uart_send(void) {
++    uint16_t psc, arr;
++    if (!st.gen.on || st.gen.wave != GEN_UART || !tx_len) { tx_len = 0; tx_run = 0; rx.sending = 0; return; }
++    gendac_hold();
++    uint32_t n = uart_bits(&st.gen, remote_tx, tx_len, tx_tab);
++    uart_timer(st.gen.uart.baud, &psc, &arr);
++    gendac_once(tx_tab, (uint16_t)n, psc, arr);
++    tx_run = 1; rx.sending = 1;
++}
++
++static void uart_poll(void) {
++    if (!tx_len) return;
++    if (tx_run) {
++        if (!gendac_done()) return;
++        tx_run = 0; tx_end = millis();
++        if (!st.gen.uart.rep_ms) { tx_len = 0; rx.sending = 0; }
++    } else if (!st.gen.uart.rep_ms) { tx_len = 0; rx.sending = 0; }
++    else if (millis() - tx_end >= st.gen.uart.rep_ms) uart_send();
++}
+ 
+ /* Push the generator settings to the hardware. */
+ static void gen_apply(void) {
+     gen_clamp(&st.gen);
+-    gen_pl = gen_plan(st.gen.wave == GEN_DC ? 1000u : st.gen.freq_hz);
++    gen_pl = st.gen.wave == GEN_ARB ? gen_plan_arb(st.gen.freq_hz) : gen_plan(st.gen.wave == GEN_DC ? 1000u : st.gen.freq_hz);
++    tx_len = 0; tx_run = 0; rx.sending = 0;       /* any generator change ends a message */
+     if (!st.gen.on) { gendac_off(); return; }
++    if (st.gen.wave == GEN_UART) { gendac_level(uart_idle_code(&st.gen)); return; }
+     gendac_hold();                        /* DMA must not read the table while it is rewritten */
+     gen_table(&st.gen, &gen_pl, gen_tab);
+     gendac_load(gen_tab, gen_pl.n, gen_pl.psc, gen_pl.arr);
+@@ -465,7 +493,25 @@ static void hook_log_stop(void) {
+     redraw_all();
+ }
+ 
+-static const stream_hooks_t hooks = {hook_log_start, hook_log_stop};
++static uint32_t remote_chg;                  /* CHG_ / ACT_ flags of host commands, applied by the main loop */
++static void remote_send(void) { tx_len = remote_tx_len; uart_send(); if (!tx_len && st.gen.wave == GEN_UART && st.gen.on) gendac_level(uart_idle_code(&st.gen)); }
++static int hook_remote(const char *line) {
++    idle_since = millis();
++    return remote_apply(&st, line, stream_mode() == STREAM_LOG, &remote_chg);
++}
++
++/* Tell the host about any change of the settings, whoever made it. */
++static void state_report(int busy) {
++    static scope_state_t sent; static remote_extra_t sent_x; static uint8_t have;
++    static char t[REMOTE_STATE_MAX];
++    if (!stream_state_wanted()) { have = 0; return; }
++    rx.busy = (uint8_t)busy; rx.uncal = UNCAL();
++    if (have && !memcmp(&sent, &st, sizeof st) && !memcmp(&sent_x, &rx, sizeof rx)) return;
++    memcpy(&sent, &st, sizeof st); sent_x = rx; have = 1;
++    stream_state(t, remote_state(t, sizeof t, &st, &rx));
++}
++
++static const stream_hooks_t hooks = {hook_log_start, hook_log_stop, hook_remote};
+ 
+ /* Take the newest completed ring half (if any) into the stage. */
+ static void log_take_half(void) {
+@@ -497,6 +543,10 @@ static void log_take_half(void) {
+ /* Logger mode, one main-loop step: move completed ring halves to USB (as much of the staged half as
+    fits in the TX FIFO each pass), keys, status screen. */
+ static void logger_step(void) {
++    if (remote_chg & CHG_FE) { apply_fe(); log_fe_changed(); }
++    if (remote_chg & CHG_GEN) gen_apply();
++    if (remote_chg & ACT_SEND) remote_send();
++    remote_chg = 0;                      /* the scope screen is redrawn when logging stops */
+     if (log_ring_wait) {
+         if ((int32_t)(millis() - log_discard_until) >= 0) {
+             log_ring_wait = 0;
+@@ -572,6 +622,8 @@ int main(void) {
+     for (;;) {
+         usbd_poll();
+         stream_poll();
++        uart_poll();
++        state_report(REMOTE_IDLE);
+         if (stream_mode() == STREAM_LOG) { idle_since = millis(); logger_step(); WDT_CMD = 0xAAAA; continue; }
+         int usb_on = stream_mode() == STREAM_FRAMES;
+         if (usb_on != usb_marker) { usb_marker = (uint8_t)usb_on; ui_draw_usb(usb_on); }
+@@ -589,6 +641,10 @@ int main(void) {
+         }
+         uint32_t chg = 0;
+         for (int i = 0; i < ne; i++) chg |= control_handle(&st, ev[i]);
++        if (remote_chg) {
++            chg |= remote_chg; remote_chg = 0;
++            if (st.menu_open || st.gen_open) chg |= CHG_SCREEN;   /* redraw under the open page, then the page */
++        }
+ 
+         if (chg & ACT_POWEROFF) power_down();
+         if (chg & CHG_TIME) { adc_abort(); armed = 0;
+@@ -602,6 +658,7 @@ int main(void) {
+         }
+         if (chg & CHG_RUN) { adc_abort(); armed = 0; }
+         if (chg & CHG_GEN) gen_apply();
++        if (chg & ACT_SEND) remote_send();
+         if (chg & CHG_SCREEN) redraw_all();
+         else {
+             if (chg & CHG_BARS) draw_bars();
+@@ -613,6 +670,7 @@ int main(void) {
+         if (chg & ACT_SAVE) {
+             if (!have_trace || !shown) toast(" No capture   ", 1500);
+             else {
++                state_report(REMOTE_SAVE);
+                 adc_abort(); armed = 0;
+                 toast(" Saving...    ", 60000);
+                 fs_busy = 1;
+@@ -621,8 +679,8 @@ int main(void) {
+                 toast(r, 2500);
+             }
+         }
+-        if (chg & ACT_AUTOSET) do_autoset();
+-        if (chg & ACT_AUTOZERO) do_autozero();
++        if (chg & ACT_AUTOSET) { state_report(REMOTE_AUTO); do_autoset(); }
++        if (chg & ACT_AUTOZERO) { state_report(REMOTE_ZERO); do_autozero(); }
+ 
+         if (st.run && !st.menu_open && !st.gen_open) {
+             if (!armed) {
+@@ -642,7 +700,8 @@ int main(void) {
+             uint16_t raw = batt_adc_read();
+             if (raw != 0xFFFF) {                    /* 0xFFFF = ADC timeout: keep the old reading */
+                 float v = (float)raw * 3.3f / 4095.0f * 2.0f;
+-                ui_draw_batt(units_batt_pct(v));
++                rx.batt_pct = (uint8_t)units_batt_pct(v);
++                ui_draw_batt(rx.batt_pct);
+             }
+         }
+         if (toast_until && (int32_t)(now - toast_until) >= 0) {
+diff --git a/fw/app/stream.c b/fw/app/stream.c
+index a4fdcdd..5ad9593 100644
+--- a/fw/app/stream.c
++++ b/fw/app/stream.c
+@@ -1,6 +1,7 @@
+ #include "stream.h"
+ #include "stream_proto.h"
+ #include "logger.h"
++#include "remote.h"
+ #include "usbd.h"
+ 
+ static const stream_hooks_t *hk;
+@@ -10,6 +11,9 @@ static sp_line_t line;
+ static logger_t lg;
+ static uint8_t meta_buf[SP_LOGMETA_LEN];
+ static uint8_t meta_pending;
++static char state_buf[REMOTE_STATE_MAX];
++static uint32_t state_len;
++static uint8_t state_sub, state_pending;
+ 
+ static int port_open(void) { return usbd_cdc_open() && usbd_configured(); }   /* a pulled cable only suspends */
+ 
+@@ -59,9 +63,23 @@ static void send_info(void) {
+     if (n) reply(SP_INFO, (const uint8_t *)t, n);
+ }
+ 
++static void state_flush(void) {
++    if (!state_pending || !state_sub || !state_len || rq_n) return;
++    if (sp_put(usbd_cdc_txfifo(), SP_STATE, (const uint8_t *)state_buf, state_len, 0, 0) == 0) { state_pending = 0; usbd_cdc_kick(); }
++}
++
++void stream_state(const char *t, uint32_t n) {
++    if (n > sizeof state_buf) return;
++    for (uint32_t i = 0; i < n; i++) state_buf[i] = t[i];
++    state_len = n; state_pending = 1;
++    if (port_open()) state_flush();
++}
++
++int stream_state_wanted(void) { return state_sub; }
++
+ static void leave_log(void) { if (mode == STREAM_LOG) hk->log_stop(); }
+ 
+-void stream_init(const stream_hooks_t *h) { hk = h; mode = STREAM_IDLE; was_open = 0; line.n = 0; line.overflow = 0; rq_n = 0; }
++void stream_init(const stream_hooks_t *h) { hk = h; mode = STREAM_IDLE; was_open = 0; line.n = 0; line.overflow = 0; rq_n = 0; state_sub = 0; }
+ 
+ stream_mode_t stream_mode(void) { return mode; }
+ 
+@@ -80,6 +98,11 @@ static void command(sp_cmd_t c, uint32_t arg) {
+         mode = STREAM_LOG;
+         send_text(SP_OK, line.buf);                  /* echo "LOG <rate>" */
+         break;
++    case SP_CMD_STATE: state_sub = 1; state_pending = 1; send_text(SP_OK, "STATE?"); break;
++    case SP_CMD_REMOTE:
++        if (hk->remote(line.buf) < 0) send_text(SP_ERR, "ctl refused");
++        else { line.buf[32] = 0; send_text(SP_OK, line.buf); }
++        break;
+     case SP_CMD_BAD: send_text(SP_ERR, "unknown command"); break;
+     default: break;
+     }
+@@ -87,11 +110,11 @@ static void command(sp_cmd_t c, uint32_t arg) {
+ 
+ void stream_poll(void) {
+     int open = port_open();
+-    if (!open && was_open) { leave_log(); mode = STREAM_IDLE; line.n = 0; line.overflow = 0; rq_n = 0; }
+-    if (open && !was_open) { rq_n = 0; send_info(); }   /* a new session starts with INFO */
++    if (!open && was_open) { leave_log(); mode = STREAM_IDLE; line.n = 0; line.overflow = 0; rq_n = 0; state_sub = 0; }
++    if (open && !was_open) { rq_n = 0; state_sub = 0; send_info(); }   /* a new session starts with INFO */
+     was_open = (uint8_t)open;
+     if (!open) return;
+-    replies_flush();
++    if (replies_flush()) state_flush();
+     uint8_t c;
+     for (int k = 0; k < 64 && REPLY_N - rq_n >= 3 && usbd_cdc_read(&c, 1) == 1; k++) {
+         if (!sp_line_feed(&line, c)) continue;
+diff --git a/fw/app/stream.h b/fw/app/stream.h
+index eec3650..b6224ae 100644
+--- a/fw/app/stream.h
++++ b/fw/app/stream.h
+@@ -8,12 +8,17 @@ typedef enum { STREAM_IDLE = 0, STREAM_FRAMES, STREAM_LOG } stream_mode_t;
+ typedef struct {
+     int (*log_start)(uint32_t rate_hz);
+     void (*log_stop)(void);
++    int (*remote)(const char *line);    /* remote.h line; 0, or -1 to refuse */
+ } stream_hooks_t;
+ 
+ void stream_init(const stream_hooks_t *h);
+ /* Main loop: port open/close (INFO on open; logger stops on close) and host commands. */
+ void stream_poll(void);
+ stream_mode_t stream_mode(void);
++/* Settings text for the host. Kept and sent as soon as it fits, but only once the host has asked with
++   STATE? in this session, so readers that do not know the packet never see it. */
++void stream_state(const char *text, uint32_t n);
++int stream_state_wanted(void);           /* 1 while a host follows the settings */
+ /* Frames mode: queue this capture as a FRAME, or skip it if the previous one is still being sent. */
+ void stream_frame(const uint8_t *rec, int n, const csv_meta_t *m);
+ /* Logger: settings packet (at start and whenever V/div or offset change). */
+diff --git a/fw/common/gendac.c b/fw/common/gendac.c
+index 2382bd3..a83d63d 100644
+--- a/fw/common/gendac.c
++++ b/fw/common/gendac.c
+@@ -40,7 +40,7 @@ void gendac_init(void) {
+     DAC_CTRL |= 1u;                                    /* enable: output 0 V */
+ }
+ 
+-void gendac_load(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr) {
++static void play(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr, uint32_t circular) {
+     stop();
+     TMR_DIV(TMR6_BASE) = psc;
+     TMR_PR(TMR6_BASE) = arr;
+@@ -48,7 +48,7 @@ void gendac_load(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr) {
+     DMA2_C3PADDR = (uint32_t)&DAC_D1DTH12R;
+     DMA2_C3MADDR = (uint32_t)tab;
+     DMA2_C3DTCNT = n;
+-    DMA2_C3CTRL = 0x10 | 0x20 | 0x80 | 0x200 | 0x400;  /* mem -> periph, circular, mem increment, 16-bit both */
++    DMA2_C3CTRL = 0x10 | circular | 0x80 | 0x200 | 0x400;  /* mem -> periph, circular, mem increment, 16-bit both */
+     DMA2_C3CTRL |= 1u;
+     DAC_CTRL |= 4u;                                    /* trigger enable (TMR6) */
+     DAC_CTRL |= 0x1000u;                               /* DMA request enable */
+@@ -56,6 +56,15 @@ void gendac_load(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr) {
+     TMR_CTRL1(TMR6_BASE) |= 1u;
+ }
+ 
++void gendac_load(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr) { play(tab, n, psc, arr, 0x20); }
++void gendac_once(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr) { play(tab, n, psc, arr, 0); }
++int gendac_done(void) { return DMA2_C3DTCNT == 0; }
++
++void gendac_level(uint16_t code) {
++    stop();
++    DAC_D1DTH12R = code;
++}
++
+ void gendac_hold(void) { stop(); }
+ 
+ void gendac_off(void) {
+diff --git a/fw/common/gendac.h b/fw/common/gendac.h
+index 27f70ee..a20e3f4 100644
+--- a/fw/common/gendac.h
++++ b/fw/common/gendac.h
+@@ -6,5 +6,9 @@ void gendac_init(void);                 /* clocks, pin, DAC on, output 0 V */
+ /* Play tab[0..n) repeatedly, one point per TMR6 update: rate = 240 MHz / ((psc + 1) * (arr + 1)).
+    tab must stay valid (static) while playing. Restarts cleanly if already playing. */
+ void gendac_load(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr);
++/* Same, but tab is played once; the output then keeps the last value. */
++void gendac_once(const uint16_t *tab, uint16_t n, uint16_t psc, uint16_t arr);
++int gendac_done(void);                  /* 1 when a gendac_once() table has been played */
++void gendac_level(uint16_t code);       /* stop the table, hold a constant code */
+ void gendac_hold(void);                 /* stop the table; the output keeps its present level */
+ void gendac_off(void);                  /* stop the table, hold 0 V */
+diff --git a/fw/core/control.c b/fw/core/control.c
+index ba3e979..71b5541 100644
+--- a/fw/core/control.c
++++ b/fw/core/control.c
+@@ -68,6 +68,21 @@ static uint32_t menu_key(scope_state_t *s, int k, int t, int tap) {
+     return 0;
+ }
+ 
++void control_set_vdiv(scope_state_t *s, int vdiv) {
++    int n = clampi(vdiv, 0, NUM_VDIV - 1), zero = ADC_CENTER + s->offset;
++    /* keep the trigger level at the same voltage on the new scale */
++    int32_t rel = (int32_t)(s->trig_level - zero) * vdiv_mv[s->vdiv];
++    int32_t m = vdiv_mv[n];
++    s->trig_level = (int16_t)clampi(zero + (int)((rel >= 0 ? rel + m / 2 : rel - m / 2) / m), 0, 255);
++    s->vdiv = (int8_t)n;
++}
++
++void control_set_offset(scope_state_t *s, int offset) {
++    int n = clampi(offset, -100, 100), d = n - s->offset;
++    s->offset = (int16_t)n;
++    s->trig_level = (int16_t)clampi(s->trig_level + d, 0, 255);   /* level moves with the trace */
++}
++
+ uint32_t control_handle(scope_state_t *s, kev_t ev) {
+     int k = ev.key, t = ev.type, tap = (t == KEV_SHORT || t == KEV_REPEAT);
+     if (k == KEY_POWER) return t == KEV_LONG ? ACT_POWEROFF : 0;
+@@ -112,21 +127,15 @@ uint32_t control_handle(scope_state_t *s, kev_t ev) {
+         if (v) {
+             int n = clampi(s->vdiv - v, 0, NUM_VDIV - 1);
+             if (n == s->vdiv) return 0;
+-            /* keep the trigger level at the same voltage on the new scale */
+-            int zero = ADC_CENTER + s->offset;
+-            int32_t rel = (int32_t)(s->trig_level - zero) * vdiv_mv[s->vdiv];
+-            int32_t m = vdiv_mv[n];
+-            s->trig_level = (int16_t)clampi(zero + (int)((rel >= 0 ? rel + m / 2 : rel - m / 2) / m), 0, 255);
+-            s->vdiv = (int8_t)n; return CHG_FE | CHG_BARS | CHG_TRIG;
++            control_set_vdiv(s, n); return CHG_FE | CHG_BARS | CHG_TRIG;
+         }
+         return 0;
+     }
+     if (h) { s->trig_pos = (int16_t)clampi(s->trig_pos + 10 * h, 0, PLOT_COLS - 1); return CHG_TRIG; }
+     if (v && s->ctl == CTL_POS_OFFSET) {
+-        int n = clampi(s->offset + 5 * v, -100, 100), d = n - s->offset;
+-        if (!d) return 0;
+-        s->offset = (int16_t)n;
+-        s->trig_level = (int16_t)clampi(s->trig_level + d, 0, 255);   /* level moves with the trace */
++        int n = clampi(s->offset + 5 * v, -100, 100);
++        if (n == s->offset) return 0;
++        control_set_offset(s, n);
+         return CHG_FE | CHG_TRIG;
+     }
+     if (v && s->ctl == CTL_POS_LEVEL) { s->trig_level = (int16_t)clampi(s->trig_level + 2 * v, 0, 255); return CHG_TRIG; }
+diff --git a/fw/core/control.h b/fw/core/control.h
+index c3f53b5..1e27c86 100644
+--- a/fw/core/control.h
++++ b/fw/core/control.h
+@@ -27,6 +27,7 @@ enum { CTL_TIME_VOLT = 0, CTL_POS_OFFSET, CTL_POS_LEVEL, CTL_GEN, CTL_NUM };
+ #define ACT_AUTOZERO 0x200u
+ #define ACT_POWEROFF 0x400u
+ #define ACT_SAVE     0x800u
++#define ACT_SEND     0x8000u  /* start (or with length 0 stop) the UART message in remote_tx */
+ 
+ typedef struct {
+     int8_t tdiv, vdiv;        /* indices into tdiv_ns / vdiv_mv */
+@@ -42,4 +43,7 @@ typedef struct {
+ 
+ extern const uint8_t auto_off_min[AUTO_OFF_NUM];   /* minutes; 0 = never */
+ void state_defaults(scope_state_t *s);
++/* Clamped setters shared by the keys and the USB host; the trigger level stays with the signal. */
++void control_set_vdiv(scope_state_t *s, int vdiv);
++void control_set_offset(scope_state_t *s, int offset);
+ uint32_t control_handle(scope_state_t *s, kev_t ev);
+diff --git a/fw/core/gen.c b/fw/core/gen.c
+index 6ab94fa..e1fb73e 100644
+--- a/fw/core/gen.c
++++ b/fw/core/gen.c
+@@ -1,14 +1,19 @@
+ #include "gen.h"
+ 
++uint16_t gen_arb[GEN_ARB_N];
++
+ void gen_defaults(gen_cfg_t *g) {
+     g->on = 1; g->wave = GEN_SINE; g->fine = 0; g->duty_pct = 50;
+-    g->amp_dv = 20; g->offset_dv = 15; g->dc_dv = 15; g->freq_hz = 1000;
++    g->amp_dv = 20; g->offset_dv = 15; g->dc_dv = 15; g->freq_hz = 1000; g->arb_id = 0;
++    g->uart = (uart_cfg_t){.baud = 115200};
+ }
+ 
+ void gen_clamp(gen_cfg_t *g) {
+     if (g->wave >= GEN_NUM_WAVES) g->wave = GEN_SINE;
+     if (g->freq_hz < GEN_FREQ_MIN) g->freq_hz = GEN_FREQ_MIN;
+     if (g->freq_hz > GEN_FREQ_MAX) g->freq_hz = GEN_FREQ_MAX;
++    if (g->uart.baud < UART_BAUD_MIN) g->uart.baud = UART_BAUD_MIN;
++    if (g->uart.baud > UART_BAUD_MAX) g->uart.baud = UART_BAUD_MAX;
+     if (g->duty_pct < 1) g->duty_pct = 1;
+     if (g->duty_pct > 99) g->duty_pct = 99;
+     if (g->amp_dv < 1) g->amp_dv = 1;
+@@ -73,12 +78,55 @@ gen_plan_t gen_plan(uint32_t f) {
+     return best;
+ }
+ 
++gen_plan_t gen_plan_arb(uint32_t f) {
++    if (f >= GEN_FREQ_MIN && f <= GEN_TIMER_HZ / GEN_MIN_DIV / GEN_ARB_N) {
++        uint32_t fn = f * GEN_ARB_N, d = (GEN_TIMER_HZ + fn / 2) / fn;
++        uint32_t ps = (d + 65535u) / 65536u, ar = (d + ps / 2) / ps;
++        if (ar > 65536u) ar = 65536u;
++        uint64_t den = (uint64_t)ps * ar * GEN_ARB_N;
++        uint32_t act = (uint32_t)(((uint64_t)GEN_TIMER_HZ * 1000u + den / 2) / den), want = f * 1000u;
++        if ((act > want ? act - want : want - act) <= f)
++            return (gen_plan_t){GEN_ARB_N, 1, (uint16_t)(ps - 1u), (uint16_t)(ar - 1u), act};
++    }
++    return gen_plan(f);
++}
++
+ uint16_t gen_code_mv(int32_t mv) {
+     if (mv <= 0) return 0;
+     if (mv >= GEN_FS_MV) return 4095;
+     return (uint16_t)((mv * 4095 + GEN_FS_MV / 2) / GEN_FS_MV);
+ }
+ 
++static uint16_t uart_code(const gen_cfg_t *g, int bit) {
++    int half = (bit != 0) != (g->uart.inv != 0) ? 50 : -50;
++    return gen_code_mv((int32_t)g->offset_dv * 100 + (int32_t)g->amp_dv * half);
++}
++
++uint16_t uart_idle_code(const gen_cfg_t *g) { return uart_code(g, 1); }
++
++uint32_t uart_bits(const gen_cfg_t *g, const uint8_t *data, uint32_t n, uint16_t *out) {
++    const uint16_t c[2] = {uart_code(g, 0), uart_code(g, 1)};
++    uint32_t k = 0;
++    int bits = g->uart.bits7 ? 7 : 8;
++    if (n > UART_TX_MAX) n = UART_TX_MAX;
++    out[k++] = c[1];
++    for (uint32_t i = 0; i < n; i++) {
++        int odd = 0;
++        out[k++] = c[0];
++        for (int b = 0; b < bits; b++) { int v = (data[i] >> b) & 1; odd ^= v; out[k++] = c[v]; }
++        if (g->uart.parity) out[k++] = c[g->uart.parity == 1 ? odd : !odd];
++        out[k++] = c[1];
++        if (g->uart.stop2) out[k++] = c[1];
++    }
++    out[k++] = c[1];
++    return k;
++}
++
++void uart_timer(uint32_t baud, uint16_t *psc, uint16_t *arr) {
++    uint32_t d = (GEN_TIMER_HZ + baud / 2) / baud, ps = (d + 65535u) / 65536u;
++    *psc = (uint16_t)(ps - 1u); *arr = (uint16_t)((d + ps / 2) / ps - 1u);
++}
++
+ /* sin(2*pi*x) for x in [0, 1): odd 7th-order polynomial on [-pi/2, pi/2] (error < 2e-4). */
+ static float gsin(float x) {
+     if (x >= 0.75f) x -= 1.0f;                          /* -> [-0.25, 0.75) turns */
+@@ -117,6 +165,9 @@ void gen_table(const gen_cfg_t *g, const gen_plan_t *p, uint16_t *out) {
+         case GEN_FULL:     s = gsin(x * 0.5f); if (s < 0.0f) s = 0.0f; break;   /* one hump: sin(pi x) */
+         case GEN_EXP_RISE: s = (1.0f - gexpn(5.0f * x)) / (1.0f - e5); break;
+         case GEN_EXP_FALL: s = (gexpn(5.0f * x) - e5) / (1.0f - e5); break;
++        case GEN_ARB:
++            if (g->arb_id) { s = (float)gen_arb[r * GEN_ARB_N / n] / 4095.0f; break; }
++            /* fall through */
+         default:           s = 0.5f + 0.5f * gsin(x); break;                   /* sine */
+         }
+         if (s < 0.0f) s = 0.0f;
+@@ -129,6 +180,6 @@ void gen_table(const gen_cfg_t *g, const gen_plan_t *p, uint16_t *out) {
+ 
+ const char *gen_wave_name(int wave) {
+     static const char *names[GEN_NUM_WAVES] = {"Sine", "Square", "Triangle", "Sawtooth", "DC",
+-                                               "Half-wave", "Full-wave", "Exp rise", "Exp fall"};
++                                               "Half-wave", "Full-wave", "Exp rise", "Exp fall", "From PC", "UART TX"};
+     return wave >= 0 && wave < GEN_NUM_WAVES ? names[wave] : "?";
+ }
+diff --git a/fw/core/gen.h b/fw/core/gen.h
+index e12408f..bac184e 100644
+--- a/fw/core/gen.h
++++ b/fw/core/gen.h
+@@ -3,11 +3,12 @@
+ 
+ /* Function generator maths (spec § Sub-project 3). Pure: no hardware, no libm. */
+ enum { GEN_SINE = 0, GEN_SQUARE, GEN_TRIANGLE, GEN_SAW, GEN_DC, GEN_HALF, GEN_FULL,
+-       GEN_EXP_RISE, GEN_EXP_FALL, GEN_NUM_WAVES };
++       GEN_EXP_RISE, GEN_EXP_FALL, GEN_ARB, GEN_UART, GEN_NUM_WAVES };
+ 
+ #define GEN_FREQ_MIN 1u
+ #define GEN_FREQ_MAX 50000u
+ #define GEN_N_MAX    400u          /* table length limit */
++#define GEN_ARB_N    400u          /* points in the shape sent by the host */
+ #define GEN_PPP_MIN  20u           /* points per period, at least */
+ #define GEN_TIMER_HZ 240000000u
+ #define GEN_MIN_DIV  240u          /* timer divider >= 240: DAC update rate <= 1 MS/s */
+@@ -15,6 +16,18 @@ enum { GEN_SINE = 0, GEN_SQUARE, GEN_TRIANGLE, GEN_SAW, GEN_DC, GEN_HALF, GEN_FU
+ #define GEN_AMP_MAX_DV 30          /* 3.0 Vpp */
+ #define GEN_OFF_MAX_DV 31          /* 3.1 V */
+ 
++/* UART transmitter on the generator output: idle, start 0, data LSB first, parity, stop 1. */
++#define UART_TX_MAX  256u          /* bytes per message */
++#define UART_BITS_MAX (UART_TX_MAX * 12u + 2u)
++#define UART_BAUD_MIN 300u
++#define UART_BAUD_MAX 921600u
++typedef struct {
++    uint32_t baud;
++    uint32_t rep_ms;               /* pause before the message is sent again, 0 = send once */
++    uint8_t parity;                /* 0 none, 1 even, 2 odd */
++    uint8_t stop2, bits7, inv;
++} uart_cfg_t;
++
+ typedef struct {
+     uint8_t on;                    /* output enabled */
+     uint8_t wave;                  /* GEN_* */
+@@ -24,6 +37,8 @@ typedef struct {
+     uint8_t offset_dv;             /* centre in 0.1 V */
+     uint8_t dc_dv;                 /* DC waveform: level in 0.1 V, 0..31 */
+     uint32_t freq_hz;              /* 1..50000 */
++    uart_cfg_t uart;
++    uint32_t arb_id;               /* host number of the loaded shape, 0 = none (GEN_ARB plays a sine) */
+ } gen_cfg_t;
+ 
+ /* Timer + table for a frequency: n points hold m whole periods (n/m >= GEN_PPP_MIN);
+@@ -34,6 +49,14 @@ void gen_defaults(gen_cfg_t *g);                 /* on, sine, 1 kHz, 2.0 Vpp, 1.
+ void gen_clamp(gen_cfg_t *g);                    /* force every field into range; offset so the wave fits 0..3.1 V */
+ uint32_t gen_freq_step(uint32_t f, int dir, int fine);   /* next frequency up (dir > 0) or down */
+ gen_plan_t gen_plan(uint32_t freq_hz);           /* best plan; error <= 0.1 % at every settable frequency */
++/* Like gen_plan, but keeps one table point per shape point when that is within 0.1 %. */
++gen_plan_t gen_plan_arb(uint32_t freq_hz);
++extern uint16_t gen_arb[GEN_ARB_N];              /* one period, 0..4095 = bottom..top of the wave */
++/* One DAC code per bit, with one idle bit before and after. Returns the count (<= UART_BITS_MAX). */
++uint32_t uart_bits(const gen_cfg_t *g, const uint8_t *data, uint32_t n, uint16_t *out);
++uint16_t uart_idle_code(const gen_cfg_t *g);
++/* Timer setting for one update per bit. */
++void uart_timer(uint32_t baud, uint16_t *psc, uint16_t *arr);
+ void gen_table(const gen_cfg_t *g, const gen_plan_t *p, uint16_t *out);   /* p->n DAC codes */
+ uint16_t gen_code_mv(int32_t mv);                /* millivolts -> DAC code, clamped 0..4095 */
+ const char *gen_wave_name(int wave);
+diff --git a/fw/core/remote.c b/fw/core/remote.c
+new file mode 100644
+index 0000000..25f7a11
+--- /dev/null
++++ b/fw/core/remote.c
+@@ -0,0 +1,194 @@
++#include "remote.h"
++#include "stream_proto.h"
++
++static int eq(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
++static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
++
++enum { K_TDIV, K_VDIV, K_OFF, K_LVL, K_POS, K_MODE, K_EDGE, K_DC, K_X10, K_RUN, K_PAGE,
++       K_GEN, K_GWAVE, K_GFREQ, K_GAMP, K_GOFF, K_GDC, K_GDUTY, K_GARB, K_UBAUD, K_UPAR, K_USTOP, K_UBITS, K_UINV, K_UREP, K_M1, K_M2, K_M3, K_AOFF, K_NUM };
++static const char *const names[K_NUM] = {
++    "tdiv", "vdiv", "off", "lvl", "pos", "mode", "edge", "dc", "x10", "run", "page",
++    "gen", "gwave", "gfreq", "gamp", "goff", "gdc", "gduty", "garb",
++    "ubaud", "upar", "ustop", "ubits", "uinv", "urep", "m1", "m2", "m3", "aoff",
++};
++
++static int32_t get(const scope_state_t *s, int k) {
++    switch (k) {
++    case K_TDIV: return s->tdiv;
++    case K_VDIV: return s->vdiv;
++    case K_OFF: return s->offset;
++    case K_LVL: return s->trig_level;
++    case K_POS: return s->trig_pos;
++    case K_MODE: return s->trig_mode;
++    case K_EDGE: return s->edge;
++    case K_DC: return s->coupling_dc;
++    case K_X10: return s->probe_x10;
++    case K_RUN: return s->run;
++    case K_PAGE: return s->gen_open ? 2 : s->menu_open ? 1 : 0;
++    case K_GEN: return s->gen.on;
++    case K_GWAVE: return s->gen.wave;
++    case K_GFREQ: return (int32_t)s->gen.freq_hz;
++    case K_GAMP: return s->gen.amp_dv;
++    case K_GOFF: return s->gen.offset_dv;
++    case K_GDC: return s->gen.dc_dv;
++    case K_GDUTY: return s->gen.duty_pct;
++    case K_GARB: return (int32_t)s->gen.arb_id;
++    case K_UBAUD: return (int32_t)s->gen.uart.baud;
++    case K_UPAR: return s->gen.uart.parity;
++    case K_USTOP: return s->gen.uart.stop2 ? 2 : 1;
++    case K_UBITS: return s->gen.uart.bits7 ? 7 : 8;
++    case K_UINV: return s->gen.uart.inv;
++    case K_UREP: return (int32_t)s->gen.uart.rep_ms;
++    case K_M1: case K_M2: case K_M3: return s->meas_sel[k - K_M1];
++    default: return s->auto_off;
++    }
++}
++
++static uint32_t set(scope_state_t *s, int k, int32_t v) {
++    gen_cfg_t *g = &s->gen;
++    switch (k) {
++    case K_TDIV: s->tdiv = (int8_t)clampi(v, 0, NUM_TDIV - 1); return CHG_TIME | CHG_BARS;
++    case K_VDIV: control_set_vdiv(s, v); return CHG_FE | CHG_BARS | CHG_TRIG;
++    case K_OFF: control_set_offset(s, v); return CHG_FE | CHG_TRIG;
++    case K_LVL: s->trig_level = (int16_t)clampi(v, 0, 255); return CHG_TRIG;
++    case K_POS: s->trig_pos = (int16_t)clampi(v, 0, PLOT_COLS - 1); return CHG_TRIG;
++    case K_MODE: s->trig_mode = (uint8_t)clampi(v, TRIG_AUTO, TRIG_SINGLE); return CHG_BARS | CHG_TRIG;
++    case K_EDGE: s->edge = v != 0; return CHG_BARS | CHG_TRIG;
++    case K_DC: s->coupling_dc = v != 0; return CHG_FE | CHG_BARS;
++    case K_X10: s->probe_x10 = v != 0; return CHG_FE | CHG_BARS;
++    case K_RUN: s->run = v != 0; return CHG_RUN | CHG_BARS;
++    case K_PAGE: s->menu_open = 0; s->gen_open = 0; return CHG_SCREEN;
++    case K_GEN: g->on = v != 0; break;
++    case K_GWAVE: g->wave = (uint8_t)clampi(v, 0, GEN_NUM_WAVES - 1); break;
++    case K_GFREQ: g->freq_hz = (uint32_t)clampi(v, GEN_FREQ_MIN, GEN_FREQ_MAX); break;
++    case K_GAMP: g->amp_dv = (uint8_t)clampi(v, 1, GEN_AMP_MAX_DV); break;
++    case K_GOFF: g->offset_dv = (uint8_t)clampi(v, 0, GEN_OFF_MAX_DV); break;
++    case K_GDC: g->dc_dv = (uint8_t)clampi(v, 0, GEN_OFF_MAX_DV); break;
++    case K_GDUTY: g->duty_pct = (uint8_t)clampi(v, 1, 99); break;
++    case K_GARB: g->arb_id = (uint32_t)v; g->wave = GEN_ARB; break;
++    case K_UBAUD: g->uart.baud = (uint32_t)clampi(v, UART_BAUD_MIN, UART_BAUD_MAX); break;
++    case K_UPAR: g->uart.parity = (uint8_t)clampi(v, 0, 2); break;
++    case K_USTOP: g->uart.stop2 = v > 1; break;
++    case K_UBITS: g->uart.bits7 = v < 8; break;
++    case K_UINV: g->uart.inv = v != 0; break;
++    case K_UREP: g->uart.rep_ms = (uint32_t)clampi(v, 0, 60000); return 0;   /* does not restart a message */
++    case K_M1: case K_M2: case K_M3: s->meas_sel[k - K_M1] = (uint8_t)clampi(v, 0, MEAS_NUM - 1); return CHG_MEAS;
++    default: s->auto_off = (uint8_t)clampi(v, 0, AUTO_OFF_NUM - 1); return 0;
++    }
++    gen_clamp(g);
++    return CHG_GEN | CHG_BARS;
++}
++
++static int pre(const char *l, const char *w) { while (*w) if (*l++ != *w++) return 0; return 1; }
++
++int remote_match(const char *l) {
++    return pre(l, "SET ") || pre(l, "ARB ") || pre(l, "UTX ") || pre(l, "SEND ") ||
++           eq(l, "AUTO") || eq(l, "ZERO") || eq(l, "SAVE");
++}
++
++uint8_t remote_tx[UART_TX_MAX];
++uint16_t remote_tx_len;
++
++/* "<index> <hex...>": width digits per item, stored to t. Returns the item count, or -1; *at = index. */
++static int hex_items(const char *p, int width, uint16_t *t, int max, uint32_t *at) {
++    int n = 0, digits = 0;
++    *at = 0;
++    for (; *p >= '0' && *p <= '9' && digits < 3; p++, digits++) *at = *at * 10u + (uint32_t)(*p - '0');
++    if (!digits || *p++ != ' ' || !*p) return -1;
++    for (; *p; n++) {
++        uint32_t v = 0;
++        for (int i = 0; i < width; i++, p++) {
++            uint32_t d = *p >= '0' && *p <= '9' ? (uint32_t)(*p - '0') : *p >= 'a' && *p <= 'f' ? (uint32_t)(*p - 'a' + 10) : 16u;
++            if (d > 15u) return -1;
++            v = v * 16u + d;
++        }
++        if (n == max) return -1;
++        t[n] = (uint16_t)v;
++    }
++    return n;
++}
++
++static int load(const char *l) {
++    static uint16_t t[SP_LINE_MAX / 2];
++    int arb = l[0] == 'A';
++    uint32_t at;
++    int n = hex_items(l + 4, arb ? 3 : 2, t, SP_LINE_MAX / 2, &at);
++    if (n < 0 || at + (uint32_t)n > (arb ? GEN_ARB_N : UART_TX_MAX)) return -1;
++    for (int i = 0; i < n; i++) { if (arb) gen_arb[at + i] = t[i]; else remote_tx[at + i] = (uint8_t)t[i]; }
++    return 0;
++}
++
++static int number(const char *p, int32_t *v) {
++    int neg = *p == '-';
++    p += neg;
++    if (!*p) return -1;
++    for (*v = 0; *p; p++) {
++        if (*p < '0' || *p > '9' || *v > 99999) return -1;
++        *v = *v * 10 + (*p - '0');
++    }
++    if (neg) *v = -*v;
++    return 0;
++}
++
++static int send(scope_state_t *s, const char *p, uint32_t *chg) {
++    int32_t n;
++    if (number(p, &n) < 0 || n < 0 || n > (int32_t)UART_TX_MAX) return -1;
++    remote_tx_len = (uint16_t)n;
++    if (n && (!s->gen.on || s->gen.wave != GEN_UART)) { s->gen.on = 1; s->gen.wave = GEN_UART; *chg |= CHG_GEN | CHG_BARS; }
++    *chg |= ACT_SEND;
++    return 0;
++}
++
++int remote_apply(scope_state_t *s, const char *l, int logging, uint32_t *chg) {
++    if (!remote_match(l)) return -1;
++    if (pre(l, "ARB ") || pre(l, "UTX ")) return load(l);
++    if (pre(l, "SEND ")) return send(s, l + 5, chg);
++    if (l[3] != ' ') {
++        if (logging) return -1;
++        s->menu_open = 0; s->gen_open = 0;
++        *chg |= CHG_SCREEN | (l[0] == 'A' ? ACT_AUTOSET : l[0] == 'Z' ? ACT_AUTOZERO : ACT_SAVE);
++        return 0;
++    }
++    const char *p = l + 4;
++    int k = 0;
++    for (; k < K_NUM; k++) {
++        const char *n = names[k], *q = p;
++        while (*n && *n == *q) { n++; q++; }
++        if (!*n && *q == ' ') { p = q + 1; break; }
++    }
++    if (k == K_NUM) return -1;
++    int32_t v;
++    if (number(p, &v) < 0) return -1;
++    if (logging && (k == K_TDIV || k == K_RUN || k == K_PAGE)) return -1;
++    if ((k == K_PAGE && v != 0) || (k == K_GARB && v < 1)) return -1;
++    if (get(s, k) != v || (k == K_GARB && s->gen.wave != GEN_ARB)) *chg |= set(s, k, v);
++    return 0;
++}
++
++static uint32_t put_s(char *out, uint32_t cap, uint32_t k, const char *t) {
++    while (*t) { if (k + 1 >= cap) return cap; out[k++] = *t++; }
++    return k;
++}
++
++static uint32_t put_kv(char *out, uint32_t cap, uint32_t k, const char *name, int32_t v) {
++    char b[14]; int n = 13;
++    uint32_t u = v < 0 ? 0u - (uint32_t)v : (uint32_t)v;
++    b[n] = 0; b[--n] = '\n';
++    do { b[--n] = (char)('0' + u % 10); u /= 10; } while (u);
++    if (v < 0) b[--n] = '-';
++    k = put_s(out, cap, k, name);
++    k = put_s(out, cap, k, "=");
++    return put_s(out, cap, k, b + n);
++}
++
++uint32_t remote_state(char *out, uint32_t cap, const scope_state_t *s, const remote_extra_t *x) {
++    uint32_t k = 0;
++    for (int i = 0; i < K_NUM && k < cap; i++) k = put_kv(out, cap, k, names[i], get(s, i));
++    if (k < cap) k = put_kv(out, cap, k, "busy", x->busy);
++    if (k < cap) k = put_kv(out, cap, k, "batt", x->batt_pct);
++    if (k < cap) k = put_kv(out, cap, k, "uncal", x->uncal);
++    if (k < cap) k = put_kv(out, cap, k, "utx", x->sending);
++    if (k >= cap) return 0;
++    out[k] = 0;
++    return k;
++}
+diff --git a/fw/core/remote.h b/fw/core/remote.h
+new file mode 100644
+index 0000000..d8653f0
+--- /dev/null
++++ b/fw/core/remote.h
+@@ -0,0 +1,29 @@
++#pragma once
++#include <stdint.h>
++#include "control.h"
++
++/* Host control over USB: "SET <key> <int>", "AUTO", "ZERO", "SAVE",
++   "ARB <first point> <3 hex digits per point>" (generator shape; "SET garb <id>" then plays it),
++   "UTX <first byte> <2 hex digits per byte>" and "SEND <bytes>" (UART message; SEND 0 stops). Pure: no hardware. */
++#define REMOTE_STATE_MAX 384
++
++enum { REMOTE_IDLE = 0, REMOTE_AUTO, REMOTE_ZERO, REMOTE_SAVE };
++
++extern uint8_t remote_tx[UART_TX_MAX];
++extern uint16_t remote_tx_len;                 /* set together with ACT_SEND */
++
++typedef struct {
++    uint8_t busy;       /* REMOTE_*: a long action is running */
++    uint8_t batt_pct;   /* 0 = not measured yet */
++    uint8_t sending;    /* a UART message is on the wire or repeats */
++    uint8_t uncal;      /* neither factory calibration nor auto-zero */
++} remote_extra_t;
++
++/* 1 if the line belongs to this module (whether or not its arguments are valid). */
++int remote_match(const char *line);
++/* Apply one line to *s. ORs CHG_* / ACT_* flags into *chg. Values are clamped like the keys do.
++   While logging only the input, generator and display settings are accepted.
++   Returns 0, or -1 (state untouched) for an unknown key, a malformed number or a refused command. */
++int remote_apply(scope_state_t *s, const char *line, int logging, uint32_t *chg);
++/* "key=value\n" lines, NUL-terminated; returns the length, 0 if cap is too small. */
++uint32_t remote_state(char *out, uint32_t cap, const scope_state_t *s, const remote_extra_t *x);
+diff --git a/fw/core/settings.c b/fw/core/settings.c
+index 91e2c82..afbb524 100644
+--- a/fw/core/settings.c
++++ b/fw/core/settings.c
+@@ -35,7 +35,9 @@ void settings_pack(uint8_t *out, const scope_state_t *s, const cal_t *cal, int z
+     put16(out + 16, (uint16_t)s->trig_pos);
+     out[18] = s->trig_mode; out[19] = s->edge; out[20] = s->coupling_dc;
+     out[21] = s->probe_x10; out[22] = s->ctl;
+-    out[23] = s->gen.on; out[24] = s->gen.wave; out[25] = s->gen.fine;
++    /* a shape or message from the host is not stored: start with the output off instead of another signal */
++    int arb = s->gen.wave >= GEN_ARB;
++    out[23] = arb ? 0 : s->gen.on; out[24] = arb ? GEN_SINE : s->gen.wave; out[25] = s->gen.fine;
+     out[26] = s->gen.duty_pct; out[27] = s->gen.amp_dv; out[28] = s->gen.offset_dv;
+     out[29] = s->gen.dc_dv;
+     put32(out + 30, s->gen.freq_hz);
+@@ -74,7 +76,7 @@ int settings_unpack(const uint8_t *in, uint32_t len, scope_state_t *s, cal_t *ca
+     uint8_t trig_mode = in[18] > TRIG_SINGLE ? TRIG_AUTO : in[18];
+     uint8_t edge = in[19] ? 1 : 0, coupling_dc = in[20] ? 1 : 0, probe_x10 = in[21] ? 1 : 0;
+     uint8_t ctl = in[22] < CTL_NUM ? in[22] : CTL_TIME_VOLT;
+-    gen_cfg_t g;
++    gen_cfg_t g = s->gen;                 /* fields that are not stored keep their defaults */
+     g.on = in[23] ? 1 : 0; g.wave = in[24]; g.fine = in[25] ? 1 : 0;
+     g.duty_pct = in[26]; g.amp_dv = in[27]; g.offset_dv = in[28]; g.dc_dv = in[29];
+     g.freq_hz = get32(in + 30);
+diff --git a/fw/core/stream_proto.c b/fw/core/stream_proto.c
+index 004638b..ec5990f 100644
+--- a/fw/core/stream_proto.c
++++ b/fw/core/stream_proto.c
+@@ -1,4 +1,5 @@
+ #include "stream_proto.h"
++#include "remote.h"
+ 
+ const uint32_t sp_rates[SP_NUM_RATES] = {1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000};
+ 
+@@ -71,7 +72,7 @@ uint32_t sp_info(char *out, uint32_t cap, const char *mode) {
+         if (i) k = put_s(out, cap, k, ",");
+         k = put_u(out, cap, k, sp_rates[i]);
+     }
+-    k = put_s(out, cap, k, "\n");
++    k = put_s(out, cap, k, "\nctl=1\n");
+     if (k >= cap) return 0;
+     out[k] = 0;
+     return k;
+@@ -102,6 +103,8 @@ sp_cmd_t sp_parse(const char *s, uint32_t *arg) {
+     if (eq(s, "INFO?")) return SP_CMD_INFO;
+     if (eq(s, "FRAMES")) return SP_CMD_FRAMES;
+     if (eq(s, "STOP")) return SP_CMD_STOP;
++    if (eq(s, "STATE?")) return SP_CMD_STATE;
++    if (remote_match(s)) return SP_CMD_REMOTE;
+     if (s[0] == 'L' && s[1] == 'O' && s[2] == 'G' && s[3] == ' ' && s[4]) {
+         uint32_t v = 0;
+         for (const char *p = s + 4; *p; p++) {
+diff --git a/fw/core/stream_proto.h b/fw/core/stream_proto.h
+index 2c2b41f..d15a005 100644
+--- a/fw/core/stream_proto.h
++++ b/fw/core/stream_proto.h
+@@ -4,12 +4,12 @@
+ #include "csv.h"
+ 
+ /* Streaming protocol (spec § Sub-project 4): A5 5A | type | len u16 LE | payload | crc16 LE. */
+-enum { SP_INFO = 1, SP_FRAME = 2, SP_LOGMETA = 3, SP_LOG = 4, SP_DROP = 5, SP_OK = 6, SP_ERR = 7 };
++enum { SP_INFO = 1, SP_FRAME = 2, SP_LOGMETA = 3, SP_LOG = 4, SP_DROP = 5, SP_OK = 6, SP_ERR = 7, SP_STATE = 8 };
+ #define SP_OVERHEAD    7u       /* sync 2 + type 1 + len 2 + crc 2 */
+ #define SP_FRAME_META  21u      /* FRAME meta bytes before the u16 sample count */
+ #define SP_LOGMETA_LEN 12u
+ #define SP_LOG_MAX     1024u    /* samples per LOG packet, at most */
+-#define SP_LINE_MAX    32
++#define SP_LINE_MAX    112
+ #define SP_NUM_RATES   9
+ 
+ extern const uint32_t sp_rates[SP_NUM_RATES];
+@@ -26,14 +26,14 @@ uint32_t sp_logmeta(uint8_t *out, uint32_t rate_hz, uint16_t vdiv_mv, uint8_t pr
+                     uint8_t coupling_dc, int16_t zero_code, uint16_t offset_pwm);
+ /* Two u32 LE into out (8 bytes; LOG header uses the first 4, DROP all 8). Returns 8. */
+ uint32_t sp_u32x2(uint8_t *out, uint32_t a, uint32_t b);
+-/* INFO text "fw=<FW_VERSION>\nmode=<mode>\nrates=<list>\n" into out; returns its length, 0 if cap too small. */
++/* INFO text "fw=<FW_VERSION>\nmode=<mode>\nrates=<list>\nctl=1\n" into out; returns its length, 0 if cap too small. */
+ uint32_t sp_info(char *out, uint32_t cap, const char *mode);
+ int sp_rate_ok(uint32_t hz);
+ 
+-typedef enum { SP_CMD_NONE = 0, SP_CMD_INFO, SP_CMD_FRAMES, SP_CMD_LOG, SP_CMD_STOP, SP_CMD_BAD } sp_cmd_t;
++typedef enum { SP_CMD_NONE = 0, SP_CMD_INFO, SP_CMD_FRAMES, SP_CMD_LOG, SP_CMD_STOP, SP_CMD_STATE, SP_CMD_REMOTE, SP_CMD_BAD } sp_cmd_t;
+ typedef struct { char buf[SP_LINE_MAX + 1]; uint8_t n, overflow; } sp_line_t;   /* zero-initialise */
+ /* Feed one received byte. Returns 1 when a line is complete: l->buf holds it NUL-terminated without
+    CR/LF; a line longer than SP_LINE_MAX comes back as "?" (which sp_parse reports as BAD). */
+ int sp_line_feed(sp_line_t *l, uint8_t c);
+-/* INFO? / FRAMES / STOP / LOG <decimal> (arg) / "" -> NONE / anything else -> BAD. */
++/* INFO? / FRAMES / STOP / STATE? / LOG <decimal> (arg) / remote.h lines -> REMOTE / "" -> NONE / anything else -> BAD. */
+ sp_cmd_t sp_parse(const char *line, uint32_t *arg);
+diff --git a/tests/main.c b/tests/main.c
+index 04c43ba..9436665 100644
+--- a/tests/main.c
++++ b/tests/main.c
+@@ -25,6 +25,7 @@ void test_control_gen(void);
+ void test_ilv(void);
+ void test_settings(void);
+ void test_cfgfile(void);
++void test_remote(void);
+ 
+ int main(void) {
+     test_fmt();
+@@ -51,6 +52,7 @@ int main(void) {
+     test_ilv();
+     test_settings();
+     test_cfgfile();
++    test_remote();
+     printf("%d checks, %d failed\n", t_run, t_fail);
+     return t_fail != 0;
+ }
+diff --git a/tests/test_control.c b/tests/test_control.c
+index 4873262..6b8f71c 100644
+--- a/tests/test_control.c
++++ b/tests/test_control.c
+@@ -179,7 +179,7 @@ void test_control_gen(void) {
+     control_handle(&s, K(KEV_SHORT, KEY_WHEEL_R));
+     CHECK_EQ(s.gen.wave, GEN_SQUARE);
+     control_handle(&s, K(KEV_SHORT, KEY_WHEEL_L)); control_handle(&s, K(KEV_SHORT, KEY_WHEEL_L));
+-    CHECK_EQ(s.gen.wave, GEN_EXP_FALL);                               /* wraps */
++    CHECK_EQ(s.gen.wave, GEN_NUM_WAVES - 1);                               /* wraps */
+     control_handle(&s, K(KEV_SHORT, KEY_DOWN));                       /* row 2: frequency */
+     control_handle(&s, K(KEV_SHORT, KEY_WHEEL_R));
+     CHECK_EQ(s.gen.freq_hz, 2000);
+diff --git a/tests/test_remote.c b/tests/test_remote.c
+new file mode 100644
+index 0000000..1f0daf3
+--- /dev/null
++++ b/tests/test_remote.c
+@@ -0,0 +1,136 @@
++#include "test.h"
++#include "remote.h"
++#include <string.h>
++
++static scope_state_t s;
++static uint32_t chg;
++static int run(const char *l) { chg = 0; return remote_apply(&s, l, 0, &chg); }
++
++void test_remote(void) {
++    state_defaults(&s);
++    CHECK_EQ(run("SET tdiv 10"), 0); CHECK_EQ(s.tdiv, 10); CHECK_EQ(chg, CHG_TIME | CHG_BARS);
++    CHECK_EQ(run("SET tdiv 10"), 0); CHECK_EQ(chg, 0);                 /* no change, no restart */
++    CHECK_EQ(run("SET tdiv 99"), 0); CHECK_EQ(s.tdiv, NUM_TDIV - 1);
++    CHECK_EQ(run("SET tdiv -5"), 0); CHECK_EQ(s.tdiv, 0);
++
++    /* same trigger voltage after a V/div change, as with the keys */
++    s.vdiv = 6; s.trig_level = 153;
++    CHECK_EQ(run("SET vdiv 5"), 0); CHECK_EQ(s.vdiv, 5); CHECK_EQ(s.trig_level, 178);
++    CHECK_EQ(chg, CHG_FE | CHG_BARS | CHG_TRIG);
++    CHECK_EQ(run("SET off -40"), 0); CHECK_EQ(s.offset, -40); CHECK_EQ(s.trig_level, 138);
++    CHECK_EQ(run("SET off 500"), 0); CHECK_EQ(s.offset, 100);
++
++    CHECK_EQ(run("SET lvl 300"), 0); CHECK_EQ(s.trig_level, 255);
++    CHECK_EQ(run("SET pos 999"), 0); CHECK_EQ(s.trig_pos, PLOT_COLS - 1);
++    CHECK_EQ(run("SET mode 7"), 0); CHECK_EQ(s.trig_mode, TRIG_SINGLE);
++    CHECK_EQ(run("SET edge 1"), 0); CHECK_EQ(s.edge, 1);
++    CHECK_EQ(run("SET dc 0"), 0); CHECK_EQ(s.coupling_dc, 0); CHECK(chg & CHG_FE);
++    CHECK_EQ(run("SET x10 1"), 0); CHECK_EQ(s.probe_x10, 1);
++    CHECK_EQ(run("SET run 0"), 0); CHECK_EQ(s.run, 0); CHECK(chg & CHG_RUN);
++
++    CHECK_EQ(run("SET gfreq 99999"), 0); CHECK_EQ(s.gen.freq_hz, GEN_FREQ_MAX); CHECK_EQ(chg, CHG_GEN | CHG_BARS);
++    CHECK_EQ(run("SET gwave 1"), 0); CHECK_EQ(s.gen.wave, GEN_SQUARE);
++    CHECK_EQ(run("SET gamp 99"), 0); CHECK_EQ(s.gen.amp_dv, GEN_AMP_MAX_DV);
++    CHECK_EQ(run("SET gduty 0"), 0); CHECK_EQ(s.gen.duty_pct, 1);
++    CHECK_EQ(run("SET gen 0"), 0); CHECK_EQ(s.gen.on, 0);
++    CHECK_EQ(run("SET m2 200"), 0); CHECK_EQ(s.meas_sel[1], MEAS_NUM - 1); CHECK_EQ(chg, CHG_MEAS);
++    CHECK_EQ(run("SET aoff 9"), 0); CHECK_EQ(s.auto_off, AUTO_OFF_NUM - 1);
++
++    s.menu_open = 1;
++    CHECK_EQ(run("SET page 1"), -1); CHECK_EQ(s.menu_open, 1);
++    CHECK_EQ(run("SET page 0"), 0); CHECK_EQ(s.menu_open, 0); CHECK_EQ(chg, CHG_SCREEN);
++    s.gen_open = 1;
++    CHECK_EQ(run("AUTO"), 0); CHECK_EQ(chg, CHG_SCREEN | ACT_AUTOSET); CHECK_EQ(s.gen_open, 0);
++    CHECK_EQ(run("ZERO"), 0); CHECK_EQ(chg, CHG_SCREEN | ACT_AUTOZERO);
++    CHECK_EQ(run("SAVE"), 0); CHECK_EQ(chg, CHG_SCREEN | ACT_SAVE);
++
++    /* refused lines leave the state alone */
++    static const char *const bad[] = {"SET", "SET ", "SET vdiv", "SET vdiv ", "SET vdiv -", "SET vdiv 1x", "SET vdiv 1 2",
++        "SET vdi 1", "SET vdivs 1", "SET foo 1", "SET vdiv 1000000", "SET vdiv --1", "OFF", "auto", "POWER", ""};
++    scope_state_t old; memcpy(&old, &s, sizeof s);
++    for (unsigned i = 0; i < sizeof bad / sizeof *bad; i++) { CHECK_EQ(run(bad[i]), -1); CHECK_EQ(chg, 0); }
++    CHECK_EQ(memcmp(&old, &s, sizeof s), 0);
++
++    /* shape from the host */
++    s.gen.wave = GEN_SINE;
++    CHECK_EQ(run("ARB 398 000fff"), 0); CHECK_EQ(gen_arb[398], 0); CHECK_EQ(gen_arb[399], 4095); CHECK_EQ(chg, 0);
++    CHECK_EQ(run("ARB 0 7ff"), 0); CHECK_EQ(gen_arb[0], 0x7ff);
++    static const char *const badarb[] = {"ARB", "ARB ", "ARB 0", "ARB 0 ", "ARB 0 12", "ARB 0 1234", "ARB 399 000fff", "ARB x 123", "ARB 0 FFF", "ARB 1000 123"};
++    for (unsigned i = 0; i < sizeof badarb / sizeof *badarb; i++) CHECK_EQ(run(badarb[i]), -1);
++    CHECK_EQ(gen_arb[399], 4095);
++    CHECK_EQ(run("SET garb 0"), -1);
++    CHECK_EQ(run("SET garb 777"), 0); CHECK_EQ(s.gen.wave, GEN_ARB); CHECK_EQ(s.gen.arb_id, 777); CHECK_EQ(chg, CHG_GEN | CHG_BARS);
++    CHECK_EQ(run("SET garb 777"), 0); CHECK_EQ(chg, 0);
++    CHECK_EQ(run("SET gwave 0"), 0); CHECK_EQ(run("SET garb 777"), 0); CHECK_EQ(s.gen.wave, GEN_ARB); CHECK(chg & CHG_GEN);
++    {
++        static uint16_t tab[GEN_N_MAX];
++        s.gen.amp_dv = 30; s.gen.offset_dv = 15;
++        for (int i = 0; i < 400; i++) gen_arb[i] = i & 1 ? 4095 : 0;
++        for (uint32_t f = 1; f <= 2500; f++) {
++            gen_plan_t p = gen_plan_arb(f);
++            uint32_t w = f * 1000u, d = p.actual_mhz > w ? p.actual_mhz - w : w - p.actual_mhz;
++            if (d > f || p.n > GEN_N_MAX) CHECK_EQ(f, 0);
++        }
++        gen_plan_t p = gen_plan_arb(24);                               /* 9600 baud, one point per bit */
++        CHECK_EQ(p.n, 400); CHECK_EQ(p.m, 1);
++        gen_table(&s.gen, &p, tab);
++        CHECK_EQ(tab[0], 0); CHECK_EQ(tab[1], gen_code_mv(3000)); CHECK_EQ(tab[398], 0); CHECK_EQ(tab[399], tab[1]);
++        p = gen_plan_arb(50000); CHECK(p.n > 0 && p.n <= GEN_N_MAX);
++        gen_table(&s.gen, &p, tab);
++        for (int i = 0; i < p.n; i++) CHECK(tab[i] <= gen_code_mv(3000));
++    }
++
++    /* UART transmitter */
++    CHECK_EQ(run("UTX 0 41"), 0); CHECK_EQ(run("UTX 1 ff00"), 0);
++    CHECK_EQ(remote_tx[0], 0x41); CHECK_EQ(remote_tx[1], 0xff); CHECK_EQ(remote_tx[2], 0);
++    CHECK_EQ(run("UTX 255 0102"), -1); CHECK_EQ(run("UTX 0 4"), -1); CHECK_EQ(run("UTX 0 4g"), -1);
++    CHECK_EQ(run("SEND 257"), -1); CHECK_EQ(run("SEND -1"), -1); CHECK_EQ(run("SEND"), -1);
++    s.gen.on = 0; s.gen.wave = GEN_SINE;
++    CHECK_EQ(run("SEND 3"), 0); CHECK_EQ(remote_tx_len, 3); CHECK_EQ(chg, CHG_GEN | CHG_BARS | ACT_SEND);
++    CHECK_EQ(s.gen.on, 1); CHECK_EQ(s.gen.wave, GEN_UART);
++    CHECK_EQ(run("SEND 3"), 0); CHECK_EQ(chg, ACT_SEND);
++    CHECK_EQ(run("SEND 0"), 0); CHECK_EQ(remote_tx_len, 0);
++    CHECK_EQ(run("SET ubaud 1"), 0); CHECK_EQ(s.gen.uart.baud, 300);
++    CHECK_EQ(run("SET ubaud 115200"), 0); CHECK_EQ(s.gen.uart.baud, 115200); CHECK(chg & CHG_GEN);
++    CHECK_EQ(run("SET urep 500"), 0); CHECK_EQ(s.gen.uart.rep_ms, 500); CHECK_EQ(chg, 0);
++    {
++        static uint16_t b[UART_BITS_MAX];
++        s.gen.amp_dv = 30; s.gen.offset_dv = 15;
++        uint16_t H = gen_code_mv(3000), L = 0;
++        const uint8_t a[1] = {0x41};
++        CHECK_EQ(uart_bits(&s.gen, a, 1, b), 12);
++        const int want[12] = {1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1};
++        for (int i = 0; i < 12; i++) CHECK_EQ(b[i], want[i] ? H : L);
++        CHECK_EQ(uart_idle_code(&s.gen), H);
++        run("SET upar 1"); CHECK_EQ(uart_bits(&s.gen, a, 1, b), 13); CHECK_EQ(b[10], L);      /* two ones: even parity 0 */
++        run("SET upar 2"); uart_bits(&s.gen, a, 1, b); CHECK_EQ(b[10], H);
++        run("SET ustop 2"); run("SET ubits 7"); run("SET uinv 1");
++        CHECK_EQ(uart_bits(&s.gen, a, 1, b), 13); CHECK_EQ(b[0], L); CHECK_EQ(b[1], H); CHECK_EQ(uart_idle_code(&s.gen), L);
++        run("SET ubits 8"); CHECK_EQ(uart_bits(&s.gen, remote_tx, UART_TX_MAX, b), UART_BITS_MAX);
++        static const uint32_t bauds[] = {300, 1200, 9600, 74880, 115200, 230400, 460800, 921600};
++        for (unsigned i = 0; i < sizeof bauds / sizeof *bauds; i++) {
++            uint16_t psc, arr;
++            uart_timer(bauds[i], &psc, &arr);
++            double got = 240e6 / ((psc + 1.0) * (arr + 1.0)), e = got / bauds[i] - 1;
++            CHECK(e < 0.002 && e > -0.002);
++        }
++    }
++
++    /* logger: input settings only */
++    chg = 0;
++    CHECK_EQ(remote_apply(&s, "SET vdiv 2", 1, &chg), 0); CHECK_EQ(s.vdiv, 2);
++    CHECK_EQ(remote_apply(&s, "SET tdiv 2", 1, &chg), -1);
++    CHECK_EQ(remote_apply(&s, "SET run 1", 1, &chg), -1);
++    CHECK_EQ(remote_apply(&s, "AUTO", 1, &chg), -1);
++
++    /* report */
++    char t[REMOTE_STATE_MAX];
++    remote_extra_t x = {REMOTE_ZERO, 100, 0, 1};
++    state_defaults(&s); s.offset = -100; s.gen.freq_hz = 50000;
++    uint32_t n = remote_state(t, sizeof t, &s, &x);
++    CHECK_EQ(n, strlen(t)); CHECK(n > 0 && n < REMOTE_STATE_MAX - 20);
++    CHECK(strstr(t, "tdiv=13\nvdiv=6\noff=-100\nlvl=128\npos=150\nmode=0\n") == t);
++    CHECK(strstr(t, "\ngfreq=50000\n") != 0);
++    CHECK(strstr(t, "\nbusy=2\nbatt=100\nuncal=1\nutx=0\n") != 0);
++    for (uint32_t c = 0; c <= n; c++) CHECK_EQ(remote_state(t, c, &s, &x), 0);
++}
+diff --git a/tests/test_stream_proto.c b/tests/test_stream_proto.c
+index b705bec..afccb02 100644
+--- a/tests/test_stream_proto.c
++++ b/tests/test_stream_proto.c
+@@ -136,7 +136,7 @@ void test_stream_proto(void) {
+     sp_info(t, sizeof t, "log");
+     CHECK(strstr(t, "fw=" FW_VERSION "\n") == t);
+     CHECK(strstr(t, "mode=log\n") != 0);
+-    CHECK(strstr(t, "rates=1000,2000,5000,10000,20000,50000,100000,200000,500000\n") != 0);
++    CHECK(strstr(t, "rates=1000,2000,5000,10000,20000,50000,100000,200000,500000\nctl=1\n") != 0);
+     CHECK_EQ(sp_info(t, 10, "idle"), 0);                   /* too small */
+ 
+     /* command lines */
+@@ -164,6 +164,10 @@ void test_stream_proto(void) {
+     const char *ok = "STOP\n";
+     for (const char *p = ok; *p; p++) if (sp_line_feed(&l, (uint8_t)*p)) last = sp_parse(l.buf, &a);
+     CHECK_EQ(last, SP_CMD_STOP);
++    CHECK_EQ(sp_parse("STATE?", &a), SP_CMD_STATE);
++    CHECK_EQ(sp_parse("AUTO", &a), SP_CMD_REMOTE);
++    CHECK_EQ(sp_parse("SET vdiv 3", &a), SP_CMD_REMOTE);
++    CHECK_EQ(sp_parse("SETUP", &a), SP_CMD_BAD); CHECK_EQ(sp_parse("AUTOX", &a), SP_CMD_BAD);
+ 
+     /* rates */
+     CHECK_EQ(sp_rate_ok(100000), 1); CHECK_EQ(sp_rate_ok(500000), 1); CHECK_EQ(sp_rate_ok(1000), 1);
+diff --git a/tests/vectors/info.bin b/tests/vectors/info.bin
+index 0136ba6648af91ae54369199bb9bfaacd8e0727a..11878d4d2b67bedc5003116650cc35eaf7dd1607 100644
+GIT binary patch
+delta 19
+acmWHGVObi*7&?(9fFrpi$JUT*2{!;YxCLVX
+
+delta 13
+UcmazEV_6!-=s%Gqfa!xj02`?UEC2ui
+
+diff --git a/tests/vectors/stream.bin b/tests/vectors/stream.bin
+index 3ed1be40d26ad85ff148b2e23cb5827f45ef4143..8643c13ab85ccbaeaf408be2a01fe7ce3ac6f9de 100644
+GIT binary patch
+delta 27
+jcmaFD_==I8VX5%aD8|r<>;W9fB{{Z+TuZnoMs@=LdVUDB
+
+delta 21
+dcmaFG_=J(2VX5%aC`SK@>;X(4{3phD0{~C72ZI0r
+
