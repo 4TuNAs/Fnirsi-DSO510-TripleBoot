@@ -53,3 +53,27 @@ A page last saved by V1.0.3 may hold the same leftover data, so V2.0.5 may misre
 | not recognised | any | refused |
 
 The question was tested with simulated input, not in a real update. Copying the BIN from Windows has no such check.
+
+## Open Firmware: wrong voltage when the trace is shifted
+
+This is a separate problem, fixed by `firmware/open-offset-cal.patch` (Open Firmware 1.0.1).
+
+**Symptoms.** 3.3 V reads as about 1 V after AUTO, but roughly right with the offset at zero. Seen on one DSO-510 running the combined image with stock V1.0.3.
+
+**Cause.** When Open Firmware 1.0.0 cannot read the factory table, it falls back to defaults in which the offset span is 2048 PWM steps per 200 ADC codes. The real value is about 950 to 1030, so the trace moved 2.2 times further than the firmware believed. AUTO shifts the trace, hence the error. V1.0.3 leaves garbage in the second half of the table (see above), which makes the table unreadable; the page of that scope was not read, so this last step is inferred. Auto-zero could not help: it kept the wrong span and its search could run away.
+
+**Fix.** Sane defaults; the first half of the table is used when it is plausible; a wrong span saved earlier is corrected at start; auto-zero now measures the span and changes nothing if it fails.
+
+**After updating:** short the probe tip to its ground clip, hold AUTO until `ZERO done`, then switch off with POWER. The result is saved only at a normal power-off.
+
+Same 3.33 V rail (multimeter) before and after:
+
+| Range, offset | 1.0.0 | 1.0.1 |
+| --- | --- | --- |
+| 1 V/div, 0 | 3.08 V | 3.45 V |
+| 1 V/div, −2 V | 1.22 V | 3.44 V |
+| 0.5 V/div, −2 V | 1.12 V | 3.44 V |
+| 2 V/div, 0 | 1.44 V | 3.45 V |
+| AUTO | | 3.43 V |
+
+Some 1.0.0 readings were taken before the offset had fully settled. The remaining +3.4 % is a gain error; auto-zero does not correct gain.

@@ -1,0 +1,348 @@
+diff --git a/fw/app/main.c b/fw/app/main.c
+index 868a659..5ff0b6c 100644
+--- a/fw/app/main.c
++++ b/fw/app/main.c
+@@ -354,6 +354,8 @@ static int mean_x16_at_pwm(uint16_t pwm, int span) {
+     return (int)(sum * 16u / (uint32_t)rec_n);
+ }
+ 
++static int zero_mean(uint16_t pwm, void *ctx) { (void)ctx; return mean_x16_at_pwm(pwm, CAL_SPAN_NOMINAL); }
++
+ static void do_autozero(void) {
+     static const struct { uint8_t set, tdiv; } plan[3] = {
+         { CAL_SET_SLOW, TDIV_1MS }, { CAL_SET_MID, TDIV_10US }, { CAL_SET_FAST, TDIV_2US },
+@@ -363,31 +365,27 @@ static void do_autozero(void) {
+     wait_power_aware(2000);
+     zero_failed = 0;
+     cal_t tmp = cal;                            /* shifts are committed only if every range succeeds */
+-    for (int p = 0; p < 3; p++) {
++    cal_fix_spans(&tmp);                        /* a wrong span makes the search run away */
++    for (int p = 0; p < 3 && !zero_failed; p++) {
++        int set = plan[p].set, span = -1;
+         set_time(plan[p].tdiv);
+-        for (int r = 0; r < NUM_VDIV; r++) {
++        /* From the least sensitive range down. The offset slope does not depend on the range: measure it once. */
++        for (int r = NUM_VDIV - 1; r >= 0 && !zero_failed; r--) {
+             char b[4];
+             ui_toast(" ZERO range   ");
+             lcd_text(31, 0, fmt_u(b, (uint32_t)r, 1), C_BLACK, C_YELLOW);
+             fe_set_range(r);
+-            int set = plan[p].set;
+-            int span = (int)tmp.hi[set][r] - (int)tmp.lo[set][r];
+-            uint16_t pw = cal_offset_pwm(&tmp, set, r, 0);
+-            /* measure settled, correct directly; repeat until within half a code (max 3) */
+-            for (int k = 0; k < 3 && !zero_failed; k++) {
+-                int m = mean_x16_at_pwm(pw, span);
+-                if (m - ADC_CENTER * 16 >= -8 && m - ADC_CENTER * 16 <= 8) break;
+-                pw = cal_zero_step(pw, m, span);
+-            }
+-            if (zero_failed) {
+-                apply_time();
+-                redraw_all();
+-                toast(" ZERO failed  ", 3000);
+-                return;
+-            }
+-            cal_shift_zero(&tmp, plan[p].set, r, pw);
++            int pw = cal_find_zero(zero_mean, 0, cal_offset_pwm(&tmp, set, r, 0), span > 0 ? span : CAL_SPAN_NOMINAL);
++            if (pw >= 0 && span < 0) span = cal_find_span(zero_mean, 0, (uint16_t)pw);
++            if (pw < 0 || cal_set_range(&tmp, set, r, pw, span) < 0) zero_failed = 1;
+         }
+     }
++    if (zero_failed) {                          /* nothing is changed */
++        apply_time();
++        redraw_all();
++        toast(" ZERO failed  ", 3000);
++        return;
++    }
+     cal = tmp;
+     zeroed = 1;
+     apply_time();
+@@ -606,6 +604,7 @@ int main(void) {
+         if (n > 0 && n <= (int)sizeof b && settings_unpack(b, (uint32_t)n, &st, &cal, &z)) {
+             settings_pack(cfg_saved, &st, &cal, z);
+             cfg_have = n == (int)SETTINGS_LEN;   /* an older-version file is rewritten at the next power-off */
++            cal_fix_spans(&cal);                 /* saved by a version that kept a wrong span */
+             if (z) zeroed = 1;
+         }
+     }
+diff --git a/fw/core/cal.c b/fw/core/cal.c
+index e88b270..b5eb2db 100644
+--- a/fw/core/cal.c
++++ b/fw/core/cal.c
+@@ -5,7 +5,7 @@ static const uint8_t hi_off[CAL_NSETS] = {0x3C, 0x50, 0x64};
+ 
+ void cal_defaults(cal_t *c) {
+     for (int s = 0; s < CAL_NSETS; s++)
+-        for (int r = 0; r < CAL_NRANGES; r++) { c->lo[s][r] = 0x400; c->hi[s][r] = 0xC00; }
++        for (int r = 0; r < CAL_NRANGES; r++) { c->lo[s][r] = CAL_LO_NOMINAL; c->hi[s][r] = CAL_LO_NOMINAL + CAL_SPAN_NOMINAL; }
+     c->valid = 0;
+ }
+ 
+@@ -20,11 +20,60 @@ int cal_parse(const uint32_t *page, cal_t *c) {
+             if (lo > CAL_PWM_MAX || hi > CAL_PWM_MAX || lo == hi) ok = 0;
+             c->lo[s][r] = lo; c->hi[s][r] = hi;
+         }
+-    if (!ok) { cal_defaults(c); return 0; }
++    if (!ok) {
++        /* Stock 1.0.x writes only the lo half and leaves garbage in hi: keep lo when it is plausible. */
++        cal_defaults(c);
++        for (int s = 0; s < CAL_NSETS && (mark == 0x55 || mark == 0xAA); s++)
++            for (int r = 0; r < CAL_NRANGES; r++) {
++                uint16_t lo = (uint16_t)(b[lo_off[s] + 2 * r] | b[lo_off[s] + 2 * r + 1] << 8);
++                if (lo < CAL_LO_NOMINAL - 0x100 || lo > CAL_LO_NOMINAL + 0x100) continue;
++                c->lo[s][r] = lo; c->hi[s][r] = (uint16_t)(lo + CAL_SPAN_NOMINAL);
++            }
++        return 0;
++    }
+     c->valid = 1;
++    cal_fix_spans(c);
+     return 1;
+ }
+ 
++int cal_set_range(cal_t *c, int set, int range, int zero, int span) {
++    int lo = zero - span / 2;
++    if (span < CAL_SPAN_MIN || span > CAL_SPAN_MAX || lo < 0 || lo + span > CAL_PWM_MAX) return -1;
++    c->lo[set][range] = (uint16_t)lo; c->hi[set][range] = (uint16_t)(lo + span);
++    return 0;
++}
++
++void cal_fix_spans(cal_t *c) {
++    for (int s = 0; s < CAL_NSETS; s++)
++        for (int r = 0; r < CAL_NRANGES; r++) {
++            int lo = c->lo[s][r], hi = c->hi[s][r];
++            if (hi - lo >= CAL_SPAN_MIN && hi - lo <= CAL_SPAN_MAX) continue;
++            if (cal_set_range(c, s, r, (lo + hi) / 2, CAL_SPAN_NOMINAL) < 0) {
++                c->lo[s][r] = CAL_LO_NOMINAL; c->hi[s][r] = CAL_LO_NOMINAL + CAL_SPAN_NOMINAL;
++            }
++        }
++}
++
++int cal_find_zero(cal_mean_fn mean_at, void *ctx, uint16_t start, int span) {
++    uint16_t pw = start;
++    for (int k = 0; k < 6; k++) {
++        int e = mean_at(pw, ctx) - 128 * 16;
++        if (e >= -8 && e <= 8) return pw;
++        if (k == 5) return e >= -128 && e <= 128 ? pw : -1;
++        pw = cal_zero_step(pw, e + 128 * 16, span);
++    }
++    return -1;
++}
++
++int cal_find_span(cal_mean_fn mean_at, void *ctx, uint16_t zero) {
++    enum { STEP = 200 };                              /* ~40 codes each way: far from clipping */
++    if (zero < STEP || zero > CAL_PWM_MAX - STEP) return -1;
++    int a = mean_at((uint16_t)(zero - STEP), ctx), b = mean_at((uint16_t)(zero + STEP), ctx);
++    if (b - a <= 0) return -1;
++    int span = (2 * STEP * 200 * 16 + (b - a) / 2) / (b - a);
++    return span >= CAL_SPAN_MIN && span <= CAL_SPAN_MAX ? span : -1;
++}
++
+ int cal_set_for_rate(uint32_t rate_hz) {
+     return rate_hz > 12000000u ? CAL_SET_FAST : rate_hz > 2400000u ? CAL_SET_MID : CAL_SET_SLOW;
+ }
+diff --git a/fw/core/cal.h b/fw/core/cal.h
+index b3d0459..6db81af 100644
+--- a/fw/core/cal.h
++++ b/fw/core/cal.h
+@@ -9,6 +9,11 @@
+ #define CAL_NSETS      3
+ #define CAL_NRANGES    10
+ #define CAL_PWM_MAX    0xFFE
++/* A healthy factory table has lo ~0x5ED and hi ~0x9F3 in every range: ~5.15 PWM counts per ADC code. */
++#define CAL_LO_NOMINAL   0x5ED
++#define CAL_SPAN_NOMINAL 0x406
++#define CAL_SPAN_MIN     700
++#define CAL_SPAN_MAX     1500
+ 
+ typedef struct {
+     uint16_t lo[CAL_NSETS][CAL_NRANGES];   /* offset PWM at offset -100 */
+@@ -28,6 +33,16 @@ uint16_t cal_search_pwm(cal_mean_fn mean_at, void *ctx, int target, uint16_t a,
+ /* Move a range's lo/hi so that offset 0 maps to pwm_at_zero (span unchanged). */
+ void cal_shift_zero(cal_t *c, int set, int range, uint16_t pwm_at_zero);
+ 
++/* Give every range whose hi - lo cannot be right the nominal span around the same middle. */
++void cal_fix_spans(cal_t *c);
++/* Auto-zero with the input shorted; mean_at returns the trace mean in 1/16 ADC codes.
++   cal_find_zero: PWM that centres the trace, or -1 if it does not get within 8 codes.
++   cal_find_span: measured PWM per 200 codes around that PWM, or -1 if implausible.
++   cal_set_range: store both; returns -1 (table untouched) if lo/hi would leave the PWM range. */
++int cal_find_zero(cal_mean_fn mean_at, void *ctx, uint16_t start, int span);
++int cal_find_span(cal_mean_fn mean_at, void *ctx, uint16_t zero);
++int cal_set_range(cal_t *c, int set, int range, int zero, int span);
++
+ /* One auto-zero step: given the trace mean (in 1/16 ADC codes) measured with the offset PWM at
+    pwm, return the PWM that puts the mean on ADC_CENTER, using the range's PWM span (hi - lo per
+    200 codes). Clamped to 0..CAL_PWM_MAX; span <= 0 returns pwm unchanged. */
+diff --git a/fw/core/csv.h b/fw/core/csv.h
+index 336b8aa..02ccfea 100644
+--- a/fw/core/csv.h
++++ b/fw/core/csv.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ #include <stdint.h>
+ 
+-#define FW_VERSION "1.0.0"
++#define FW_VERSION "1.0.1"
+ #define CSV_ROW_MAX 40          /* longest row incl. '\n' */
+ 
+ typedef struct {
+diff --git a/tests/test_cal.c b/tests/test_cal.c
+index 8684cc8..a1128fc 100644
+--- a/tests/test_cal.c
++++ b/tests/test_cal.c
+@@ -10,7 +10,55 @@ static void put16(uint32_t *page, int byte_off, uint16_t v) {
+ static int lin_up(uint16_t pwm, void *ctx) { (void)ctx; return 128 + ((int)pwm - 2000) / 10; }
+ static int lin_down(uint16_t pwm, void *ctx) { (void)ctx; return 128 - ((int)pwm - 2500) / 10; }
+ 
++/* Input stage with the input shorted: code 128 at PWM zero, 200 codes per span. */
++typedef struct { int zero, span, input, calls; } plant_t;
++static int plant(uint16_t pwm, void *ctx) {
++    plant_t *p = ctx; p->calls++;
++    int m = 128 * 16 + p->input * 16 + ((int)pwm - p->zero) * 200 * 16 / p->span;
++    return m < 0 ? 0 : m > 255 * 16 ? 255 * 16 : m;
++}
++
++static void test_cal_repair(void) {
++    cal_t c;
++    /* stock 1.0.3 page: lo is right, hi holds leftovers (0x3A29) */
++    uint32_t page[CAL_PAGE_WORDS];
++    memset(page, 0, sizeof page);
++    page[0] = 0x55;
++    static const int lo_off[3] = {0x00, 0x14, 0x28}, hi_off[3] = {0x3C, 0x50, 0x64};
++    for (int s = 0; s < 3; s++) for (int r = 0; r < 10; r++) { put16(page, lo_off[s] + 2 * r, (uint16_t)(0x5E7 + r)); put16(page, hi_off[s] + 2 * r, 0x3A29); }
++    CHECK_EQ(cal_parse(page, &c), 0);
++    CHECK_EQ(c.lo[2][9], 0x5F0); CHECK_EQ(c.hi[2][9], 0x5F0 + 0x406);
++    /* a table saved with the old defaults keeps its middle and gets a sane span */
++    for (int s = 0; s < 3; s++) for (int r = 0; r < 10; r++) { c.lo[s][r] = 0x410; c.hi[s][r] = 0xC10; }
++    cal_fix_spans(&c);
++    CHECK_EQ(c.hi[1][4] - c.lo[1][4], 0x406);
++    CHECK_EQ(cal_offset_pwm(&c, 1, 4, 0), 0x810);
++    /* zero and span are found from any plausible start; every offset then lands where asked */
++    for (int zero = 1700; zero <= 2400; zero += 50) for (int span = 850; span <= 1250; span += 50) {
++        plant_t p = {zero, span, 0, 0};
++        int z = cal_find_zero(plant, &p, 2048, CAL_SPAN_NOMINAL);
++        CHECK(z >= zero - 6 && z <= zero + 6);
++        int sp = cal_find_span(plant, &p, (uint16_t)z);
++        CHECK(sp >= span - 12 && sp <= span + 12);
++        CHECK_EQ(cal_set_range(&c, 0, 5, z, sp), 0);
++        for (int off = -100; off <= 100; off += 25) {
++            int m = plant(cal_offset_pwm(&c, 0, 5, off), &p) - (128 + off) * 16;
++            CHECK(m >= -40 && m <= 40);                 /* within 2.5 codes of 200 */
++        }
++    }
++    /* with the old span of 2048 the same search runs away */
++    plant_t q = {2094, 948, 0, 0};
++    uint16_t pw = 2048;
++    for (int k = 0; k < 6; k++) pw = cal_zero_step(pw, plant(pw, &q), 2048);
++    CHECK(pw < 2094 - 46 || pw > 2094 + 46);
++    /* probe left on a voltage beyond the range: refused */
++    plant_t v = {2000, 1030, 4000, 0};
++    CHECK_EQ(cal_find_zero(plant, &v, 2000, CAL_SPAN_NOMINAL), -1);
++    CHECK_EQ(cal_set_range(&c, 0, 0, 2000, 2048), -1);
++}
++
+ void test_cal(void) {
++    test_cal_repair();
+     uint32_t page[CAL_PAGE_WORDS];
+     memset(page, 0, sizeof page);
+     page[0] = 0x00000555;                       /* low byte 0x55 */
+@@ -18,26 +66,26 @@ void test_cal(void) {
+     for (int s = 0; s < 3; s++)
+         for (int r = 0; r < 10; r++) {
+             put16(page, lo_off[s] + 2 * r, (uint16_t)(1000 + 10 * s + r));
+-            put16(page, hi_off[s] + 2 * r, (uint16_t)(3000 + 10 * s + r));
++            put16(page, hi_off[s] + 2 * r, (uint16_t)(2000 + 10 * s + r));
+         }
+     cal_t c;
+     CHECK_EQ(cal_parse(page, &c), 1);
+     CHECK_EQ(c.valid, 1);
+     CHECK_EQ(c.lo[CAL_SET_SLOW][0], 1000);
+-    CHECK_EQ(c.hi[CAL_SET_MID][9], 3019);
++    CHECK_EQ(c.hi[CAL_SET_MID][9], 2019);
+     CHECK_EQ(c.lo[CAL_SET_FAST][5], 1025);
+     CHECK_EQ(cal_offset_pwm(&c, CAL_SET_SLOW, 0, -100), 1000);
+-    CHECK_EQ(cal_offset_pwm(&c, CAL_SET_SLOW, 0, 100), 3000);
+-    CHECK_EQ(cal_offset_pwm(&c, CAL_SET_SLOW, 0, 0), 2000);
++    CHECK_EQ(cal_offset_pwm(&c, CAL_SET_SLOW, 0, 100), 2000);
++    CHECK_EQ(cal_offset_pwm(&c, CAL_SET_SLOW, 0, 0), 1500);
+ 
+     page[0] = 0x000005AA;                       /* defaults marker is also accepted */
+     CHECK_EQ(cal_parse(page, &c), 1);
+     put16(page, 0x3C, 0xFFFF);                  /* erased value -> invalid */
+     CHECK_EQ(cal_parse(page, &c), 0);
+     CHECK_EQ(c.valid, 0);
+-    CHECK_EQ(c.lo[0][0], 0x400); CHECK_EQ(c.hi[0][0], 0xC00);   /* defaults */
++    CHECK_EQ(c.lo[0][0], 0x5ED); CHECK_EQ(c.hi[0][0], 0x9F3);   /* defaults: lo 1000 is not plausible */
+     page[0] = 0;
+-    put16(page, 0x3C, 3000);
++    put16(page, 0x3C, 2000);
+     CHECK_EQ(cal_parse(page, &c), 0);           /* bad marker */
+ 
+     CHECK_EQ(cal_set_for_rate(2400000), CAL_SET_SLOW);
+@@ -52,9 +100,9 @@ void test_cal(void) {
+     CHECK(p >= 2490 && p <= 2510);
+ 
+     cal_defaults(&c);
+-    cal_shift_zero(&c, CAL_SET_SLOW, 3, 0x900);     /* mid was 0x800 -> shift +0x100 */
+-    CHECK_EQ(c.lo[CAL_SET_SLOW][3], 0x500);
+-    CHECK_EQ(c.hi[CAL_SET_SLOW][3], 0xD00);
++    cal_shift_zero(&c, CAL_SET_SLOW, 3, 0x900);     /* mid was 0x7F0 -> shift +0x110 */
++    CHECK_EQ(c.lo[CAL_SET_SLOW][3], 0x6FD);
++    CHECK_EQ(c.hi[CAL_SET_SLOW][3], 0xB03);
+     CHECK_EQ(cal_offset_pwm(&c, CAL_SET_SLOW, 3, 0), 0x900);
+     /* auto-zero step: span 1040 PWM per 200 codes = 5.2 PWM/code */
+     CHECK_EQ(cal_zero_step(2000, 128 * 16, 1040), 2000);          /* already centred */
+diff --git a/tests/test_csv.c b/tests/test_csv.c
+index 683459a..31cc126 100644
+--- a/tests/test_csv.c
++++ b/tests/test_csv.c
+@@ -17,7 +17,7 @@ void test_csv(void) {
+     CHECK(n > 0);
+     b[n > 0 ? n : 0] = 0;
+     CHECK_STR(b,
+-        "# DSO-510 custom firmware 1.0.0\n"
++        "# DSO-510 custom firmware 1.0.1\n"
+         "# sample_rate_hz=1000000\n"
+         "# volts_per_div=1.0000\n"
+         "# coupling=DC\n"
+diff --git a/tests/vectors/frame.csv b/tests/vectors/frame.csv
+index df7d538..008522d 100644
+--- a/tests/vectors/frame.csv
++++ b/tests/vectors/frame.csv
+@@ -1,4 +1,4 @@
+-# DSO-510 custom firmware 1.0.0
++# DSO-510 custom firmware 1.0.1
+ # sample_rate_hz=600000
+ # volts_per_div=0.5000
+ # coupling=DC
+diff --git a/tests/vectors/info.bin b/tests/vectors/info.bin
+index 11878d4d2b67bedc5003116650cc35eaf7dd1607..a2ccee88c430aa2cf9895593a6991da4b0fc4195 100644
+GIT binary patch
+delta 22
+dcma!v;awWV7|M`VZfmG#pl3Ld*O$p=IsipW1>*n!
+
+delta 22
+dcma!v;awWV7|M`VZfmG#pl2|V*OzGtHvmP51-<|P
+
+diff --git a/tests/vectors/stream.bin b/tests/vectors/stream.bin
+index 8643c13ab85ccbaeaf408be2a01fe7ce3ac6f9de..b26af629c5f8a405ef08434a9ff3e404000cdb0b 100644
+GIT binary patch
+delta 30
+mcmaFG_=-`0VX5%aD8^8Rv~pWRJp(<%i2}Y%Hq$4@cLM;APYF5z
+
+delta 30
+mcmaFG_=-`0VX5%aD8^8Rv~pWRJp(<1i2}Y%OSmV-cLM;A9SIcx
+
+diff --git a/tools/tests/test_dsoproto.py b/tools/tests/test_dsoproto.py
+index ba29620..cda4f18 100644
+--- a/tools/tests/test_dsoproto.py
++++ b/tools/tests/test_dsoproto.py
+@@ -32,7 +32,7 @@ class TestVectors(unittest.TestCase):
+     def test_info(self):
+         p = self.one("info.bin")
+         self.assertIsInstance(p, dp.Info)
+-        self.assertEqual(p.fields["fw"], "1.0.0")
++        self.assertEqual(p.fields["fw"], "1.0.1")
+         self.assertEqual(p.fields["mode"], "idle")
+         self.assertEqual(p.fields["rates"], "1000,2000,5000,10000,20000,50000,100000,200000,500000")
+ 

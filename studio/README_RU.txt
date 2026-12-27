@@ -43,4 +43,4 @@ Apple Silicon и Intel, macOS 12 и новее. Из корня репозито
 Тестовые векторы проекта jRossel0310/FNIRSIDSO510-Firmware, коммит 7fccb303e37f990ffef4888f9dc6dbfa55d68431. См. src/testdata/LICENSE, src/LICENSE-Go. Независимый клиент, не продукт производителя.
 
 SHA256 DSO510_Studio.exe
-85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505
+eb8eeda34b6d0497b9c31ba7d5afe68015cf273579af6ae9fa55864ff5ae2c82
