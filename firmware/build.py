@@ -50,7 +50,7 @@ with open('build/open.elf','rb') as f:
         assert vt[j]==sy[key] and vt[j]!=sy['Default_Handler']
     assert all(v==0 or (v&1 and 0x8058190<v<sy['_sidata']) for v in vt[1:])
     payload=vec.data()+text.data()+data.data()
-notes=b'\nDSO-510 Open Firmware / jRossel0310 / 7fccb303e37f990ffef4888f9dc6dbfa55d68431 + USB remote control\n'+Path('upstream/LICENSE').read_bytes()+b'\n'+Path('LICENSE-Zig').read_bytes()+b'\nAPRE-510 v0.49 / zeromem0 / https://github.com/zeromem0/apre-510\n'
+notes=b'\nDSO-510 Open Firmware / jRossel0310 / 7fccb303e37f990ffef4888f9dc6dbfa55d68431 + USB remote control + offset calibration fix\n'+Path('upstream/LICENSE').read_bytes()+b'\n'+Path('LICENSE-Zig').read_bytes()+b'\nAPRE-510 v0.49 / zeromem0 / https://github.com/zeromem0/apre-510\n'
 notes+=Path('upstream/fw/common/font8x8.h').read_bytes().split(b'#pragma once')[0]
 notes+=Path('upstream/fw/third_party/fatfs/ff.c').read_bytes().split(b'*/',1)[0]+b'*/\n'
 assert len(code)<=op-menu and len(payload)+len(notes)<=0x28000
