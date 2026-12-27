@@ -19,7 +19,7 @@ This is primarily a community integration and experiment, not a rewrite of the u
 | POWER | Graphical boot menu |
 | UP + POWER | Original FNIRSI V1.0.3 oscilloscope and generator |
 | RUN + POWER | APRE-510 v0.49 serial/line analyzer |
-| MODE + POWER | Open Firmware 1.0.0: oscilloscope, generator, CSV, USB streaming |
+| MODE + POWER | Open Firmware 1.0.1: oscilloscope, generator, CSV, USB streaming |
 | OK + POWER | Original firmware update mode |
 
 Choose from the menu with the arrow keys or wheel, confirm with OK or RUN. To change applications, power off and restart. The following menu captures are **rendered by the emulator**, not photographs of a physical device.
@@ -38,7 +38,7 @@ Choose from the menu with the arrow keys or wheel, confirm with OK or RUN. To ch
 
 A standalone Go desktop companion for **Open Firmware**. It uses a local browser UI on loopback; Python and Qt are not needed. Supports live and single-frame capture, logging up to 500 kS/s (firmware protocol), FFT up to 65,536 points, four windows, Max Hold, voltage/time cursors, UART 8N1 decoding, reference overlay, trackpad pinch zoom, measurements on a selected fragment, one-click CSV + PNG saving and demo mode. Hardware input settings remain on the device. Do not use it with stock/APRE modes.
 
-Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The Windows ZIP is an older build without pinch zoom, fragment selection, one-click saving, scope control and the generator; run `studio/src/build.cmd` to get them. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `85d3cadb5d4bd6298bc8af37140f62fe46e394c216dc4277344d9c4ea039a505`.
+Unzip, run `DSO510_Studio.exe`, then try the demo. For hardware use, close any competing serial client, start Open Firmware on the scope, attach a USB data cable, choose the correct COM port and start acquisition. The executable is unsigned; native Windows + physical-device operation still needs validation. SHA-256: `eb8eeda34b6d0497b9c31ba7d5afe68015cf273579af6ae9fa55864ff5ae2c82`.
 
 ### Scope control and signal generator
 
@@ -53,6 +53,12 @@ The output gives 3.1 V at most. Treat it as unprotected: connect it only to inpu
 
 ![Generator with the probe signal overlaid, demo](docs/images/studio-generator.png)
 ![UART transmitter, demo](docs/images/studio-uart-tx.png)
+
+## MCP server for Claude (Windows)
+
+[Download (ZIP)](downloads/DSO510_MCP_Win64.zip) · [Description and source](mcp/)
+
+Lets Claude capture and measure signals, change the settings and use the generator and UART. Stop acquisition in Studio first: only one program can use the port.
 
 ## DSO-510 Studio (macOS)
 
@@ -83,13 +89,14 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python3 check.py
 git -C upstream apply ../open-remote.patch
+git -C upstream apply ../open-offset-cal.patch
 python3 build.py ../inputs/dual.bin
 python3 test.py --preview
 make -C upstream/tests run
 sha256sum DSO510_103_APRE_OPEN.bin
 ```
 
-The expected SHA-256 of the combined image is `04f7e94bab5e31b959e64c4e27659bcf963dff4c89735382805bd4a05dfa5c0e` (670632 bytes). `open-remote.patch` adds USB remote control, generator shape upload and the UART transmitter to Open Firmware; without it (and with the previous `build.py`) the build gives the earlier image, `244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9`. `flash.sh` accepts both. The donor preparation script verifies the two input hashes and the resulting donor hash before writing anything. Build instructions in [Russian](firmware/README_RU.md). Requires Bash, make, GNU sed, a host C compiler and Python 3.
+The expected SHA-256 of the combined image is `af18cbc61ae1703989ee1f51166b10d491dc72be1e52072d0eb8ee4c338c9846` (670632 bytes). `open-remote.patch` adds USB remote control, generator shape upload and the UART transmitter to Open Firmware; `open-offset-cal.patch` [corrects voltages](docs/calibration.md#open-firmware-wrong-voltage-when-the-trace-is-shifted) on scopes whose factory calibration Open Firmware cannot read, and marks the firmware 1.0.1. Earlier images built without them have other hashes (`04f7e94bab5e31b959e64c4e27659bcf963dff4c89735382805bd4a05dfa5c0e`, `244e8e9d79586082cff7ec07234c268161b38b6f5a8f0908fc1b82e546b7afe9`); `flash.sh` accepts all three. The donor preparation script verifies the two input hashes and the resulting donor hash before writing anything. Build instructions in [Russian](firmware/README_RU.md). Requires Bash, make, GNU sed, a host C compiler and Python 3.
 
 ### Updating the instrument
 
